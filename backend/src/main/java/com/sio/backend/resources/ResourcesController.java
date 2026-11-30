@@ -1,8 +1,12 @@
 package com.sio.backend.resources;
 
 import com.sio.backend.generics.ApiResponse;
+import com.sio.backend.resources.arrivalModes.ArrivalModeDTO;
+import com.sio.backend.resources.arrivalModes.ArrivalModeService;
 import com.sio.backend.resources.pathology.PathologyDTO;
 import com.sio.backend.resources.pathology.PathologyService;
+import com.sio.backend.resources.triageColors.TriageColorDTO;
+import com.sio.backend.resources.triageColors.TriageColorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -13,6 +17,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @RestController
 @CrossOrigin
@@ -22,6 +28,10 @@ class ResourcesController {
 
     @Autowired
     private PathologyService pathologiesService;
+    @Autowired
+    private TriageColorService triageColorService;
+    @Autowired
+    private ArrivalModeService arrivalModeService;
 
 
     @Operation(summary = "Recupera tutte le patologie", description = "Recupero di tutte le patologie presenti a DB")
@@ -32,13 +42,20 @@ class ResourcesController {
         )
     })
     @GetMapping("/pathologies")
-    public ApiResponse<Page<PathologyDTO>> getAllPathologies(
-//            @PageableDefault(size = 10, sort = "code", direction = Sort.Direction.ASC)
-            Pageable pageable
-    ) {
+    public ApiResponse<List<PathologyDTO>> getAllPathologies() {
         return ApiResponse.success(
-                pathologiesService.getAllPathologiesPaginated(pageable)
+                pathologiesService.getAllPathologies()
         );
+    }
+
+    @GetMapping("/triagecolors")
+    public ApiResponse<List<TriageColorDTO>> getAllTriageColors(){
+        return ApiResponse.success(triageColorService.getAllTriageColors());
+    }
+
+    @GetMapping("/arrivalmodes")
+    public ApiResponse<List<ArrivalModeDTO>> getAllArrivalModes(){
+        return ApiResponse.success(arrivalModeService.getAllArrivalModes());
     }
 
     @Operation(

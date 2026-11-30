@@ -1,6 +1,6 @@
 import { inject, Service, signal } from '@angular/core';
-import { AdmissionControllerService, AdmissionResponseDTO } from '../api';
-import { finalize } from 'rxjs';
+import { AdmissionControllerService, AdmissionRequestDTO, AdmissionResponseDTO } from '../api';
+import { finalize, firstValueFrom } from 'rxjs';
 
 @Service()
 export class Admissions {
@@ -16,9 +16,10 @@ export class Admissions {
     this.fetchAdmissions();
   }
 
-  public fetchAdmissions(): void{
+  public fetchAdmissions(): void {
     this.#loading.set(true);
-    this.#admController.getActiveAdmissions()
+    this.#admController
+      .getActiveAdmissions()
       .pipe(finalize(() => this.#loading.set(false)))
       .subscribe({
         next: (res) => {
@@ -27,9 +28,29 @@ export class Admissions {
         },
         error: (err) => {
           this.#listaPz.set([]);
-        }
-      })
+        },
+      });
   }
 
-  public changeStato(): void{}
+  public changeStato(): void {}
+
+  public async accettaPaziente(
+    request: AdmissionRequestDTO,
+  ): Promise<AdmissionResponseDTO | undefined> {
+    const res = await firstValueFrom(this.#admController.accettaPaziente(request));
+    const created = res.data;
+
+    if (created) {
+      this.#listaPz.update((list) =>
+        [...list, created].sort((a, b) => {
+          const prioA = a.triageColor?.priority ?? 99;
+          const prioB = b.triageColor?.priority ?? 99;
+          if (prioA !== prioB) return prioA - prioB;
+          return (a.dataOraIngresso ?? '').localeCompare(b.dataOraIngresso ?? '');
+        }),
+      );
+    }
+
+    return created;
+  }
 }

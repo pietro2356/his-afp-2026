@@ -1,34 +1,364 @@
-<p-card header="Ricerca codice fiscale con input/output/model">
-  <div class="space-y-4">
-    <sio-search-input
-      label="Ricerca Codice Fiscale"
-      [placeholder]="placeholder()"
+<section class="max-w-4xl mx-auto space-y-6">
+  <p-toast />
 
-      [(value)]="searchText"
-
-      (search)="eseguiRicerca($event)"
-    />
-
-    <div class="fles items-center justify-between p-3">
-      <div class="space-y-1">
-        <p>Testo sincronizzato (model): {{searchText() || '-'}}</p>
-        <p>Ultima ricerca confermata (output): {{lastSearch() || '-'}}</p>
-      </div>
-      <p-button
-        label="Reset"
-        icon=""
-        severity="secondary"
-        size="small"
-        (onClick)="reset()"
-      />
-      <p-button
-        label="Esempio"
-        icon=""
-        severity="secondary"
-        size="small"
-        (onClick)="setExampleValue()"
-      />
+  <!-- INTESTAZIONE -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold flex items-center gap-2">
+        <i class="pi pi-user-plus text-primary"></i>
+        <span>Accettazione Paziente</span>
+      </h2>
+      <p class="text-sm text-surface-500 dark:text-surface-400 mt-1">
+        Cerca il paziente per Codice Fiscale o registra una nuova anagrafica.
+      </p>
     </div>
 
+    <p-button
+      label="Torna alla Lista"
+      icon="pi pi-arrow-left"
+      severity="secondary"
+      [text]="true"
+      routerLink="/lista-pz"
+    />
   </div>
-</p-card>
+
+  <!-- FORM REATTIVO CON [formRoot] -->
+  <form [formRoot]="admissionForm" class="space-y-5">
+    <!-- SEZIONE 1: DATI ANAGRAFICI -->
+    <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold flex items-center gap-2">
+          <i class="pi pi-id-card text-primary"></i>
+          <span>1. Dati Anagrafici</span>
+        </h3>
+
+        @if (patientLookupStatus() === 'FOUND') {
+          <p-tag severity="info" value="Paziente già censito" />
+        } @else if (patientLookupStatus() === 'NEW') {
+          <p-tag severity="success" value="Nuovo paziente" />
+        }
+      </div>
+
+      <!-- CODICE FISCALE + RICERCA -->
+      <div class="flex flex-col gap-1.5">
+        <label for="codiceFiscale" class="text-sm font-medium">Codice Fiscale *</label>
+        <div class="flex gap-2">
+          <input
+            pInputText
+            id="codiceFiscale"
+            type="text"
+            placeholder="Es. RSSMRA80E20H501U"
+            [formField]="admissionForm.paziente.codiceFiscale"
+            class="w-full font-mono uppercase"
+          />
+          <p-button
+            type="button"
+            label="Cerca"
+            icon="pi pi-search"
+            severity="secondary"
+            [loading]="searchingCf()"
+            [disabled]="admissionForm.paziente.codiceFiscale().value().trim().length !== 16"
+            (onClick)="cercaPazientePerCf()"
+          />
+        </div>
+        @if (admissionForm.paziente.codiceFiscale().touched() && admissionForm.paziente.codiceFiscale().invalid()) {
+          <small class="text-red-500 text-xs">
+            {{ admissionForm.paziente.codiceFiscale().errors()[0]?.message }}
+          </small>
+        }
+      </div>
+
+      <!-- NOME E COGNOME -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="nome" class="text-sm font-medium">Nome *</label>
+          <input
+            pInputText
+            id="nome"
+            type="text"
+            placeholder="Nome"
+            [formField]="admissionForm.paziente.nome"
+            class="w-full"
+          />
+          @if (admissionForm.paziente.nome().touched() && admissionForm.paziente.nome().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.paziente.nome().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cognome" class="text-sm font-medium">Cognome *</label>
+          <input
+            pInputText
+            id="cognome"
+            type="text"
+            placeholder="Cognome"
+            [formField]="admissionForm.paziente.cognome"
+            class="w-full"
+          />
+          @if (admissionForm.paziente.cognome().touched() && admissionForm.paziente.cognome().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.paziente.cognome().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+      </div>
+
+      <!-- DATA DI NASCITA (OPTIMUS DATEPICKER) E SESSO -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="dataNascita" class="text-sm font-medium">Data di Nascita *</label>
+          <p-datepicker
+            inputId="dataNascita"
+            dateFormat="dd/mm/yy"
+            placeholder="gg/mm/aaaa"
+            [maxDate]="today"
+            [showIcon]="true"
+            fluid
+            [ngModel]="admissionForm.paziente.dataNascita().value()"
+            (ngModelChange)="admissionForm.paziente.dataNascita().value.set($event)"
+            (onBlur)="admissionForm.paziente.dataNascita().markAsTouched()"
+            [invalid]="admissionForm.paziente.dataNascita().touched() && admissionForm.paziente.dataNascita().invalid()"
+          />
+          @if (admissionForm.paziente.dataNascita().touched() && admissionForm.paziente.dataNascita().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.paziente.dataNascita().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium">Sesso *</span>
+          <div class="flex gap-2">
+            <p-button
+              type="button"
+              label="Maschio (M)"
+              [severity]="admissionForm.paziente.sex().value() === 'M' ? 'primary' : 'secondary'"
+              (onClick)="admissionForm.paziente.sex().value.set('M')"
+            />
+            <p-button
+              type="button"
+              label="Femmina (F)"
+              [severity]="admissionForm.paziente.sex().value() === 'F' ? 'primary' : 'secondary'"
+              (onClick)="admissionForm.paziente.sex().value.set('F')"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEZIONE 2: RESIDENZA -->
+    <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 space-y-5">
+      <h3 class="text-base font-semibold flex items-center gap-2">
+        <i class="pi pi-map-marker text-primary"></i>
+        <span>2. Residenza</span>
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="flex flex-col gap-1.5 md:col-span-3">
+          <label for="indirizzoVia" class="text-sm font-medium">Via / Piazza</label>
+          <input
+            pInputText
+            id="indirizzoVia"
+            type="text"
+            placeholder="Es. Via Roma"
+            [formField]="admissionForm.paziente.indirizzoVia"
+            class="w-full"
+          />
+          @if (admissionForm.paziente.indirizzoVia().touched() && admissionForm.paziente.indirizzoVia().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.paziente.indirizzoVia().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="indirizzoCivico" class="text-sm font-medium">Civico</label>
+          <input
+            pInputText
+            id="indirizzoCivico"
+            type="text"
+            placeholder="Es. 10/A"
+            [formField]="admissionForm.paziente.indirizzoCivico"
+            class="w-full"
+          />
+          @if (admissionForm.paziente.indirizzoCivico().touched() && admissionForm.paziente.indirizzoCivico().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.paziente.indirizzoCivico().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="flex flex-col gap-1.5 md:col-span-3">
+          <label for="comune" class="text-sm font-medium">Comune</label>
+          <input
+            pInputText
+            id="comune"
+            type="text"
+            placeholder="Es. Milano"
+            [formField]="admissionForm.paziente.comune"
+            class="w-full"
+          />
+          @if (admissionForm.paziente.comune().touched() && admissionForm.paziente.comune().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.paziente.comune().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="provincia" class="text-sm font-medium">Provincia</label>
+          <input
+            pInputText
+            id="provincia"
+            type="text"
+            placeholder="Es. MI"
+            [formField]="admissionForm.paziente.provincia"
+            class="w-full uppercase"
+          />
+          @if (admissionForm.paziente.provincia().touched() && admissionForm.paziente.provincia().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.paziente.provincia().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- SEZIONE 3: VALUTAZIONE TRIAGE (TUTTI COMPONENTI OPTIMUS UI) -->
+    <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 space-y-5">
+      <h3 class="text-base font-semibold flex items-center gap-2">
+        <i class="pi pi-heart text-primary"></i>
+        <span>3. Valutazione Triage</span>
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- CODICE COLORE TRIAGE -->
+        <div class="flex flex-col gap-1.5">
+          <label for="codiceColore" class="text-sm font-medium">Codice Colore *</label>
+          <p-select
+            inputId="codiceColore"
+            [options]="triageColors()"
+            optionValue="code"
+            optionLabel="displayName"
+            placeholder="Seleziona codice..."
+            fluid
+            [ngModel]="admissionForm.codiceColore().value()"
+            (ngModelChange)="admissionForm.codiceColore().value.set($event)"
+            (onBlur)="admissionForm.codiceColore().markAsTouched()"
+            [invalid]="admissionForm.codiceColore().touched() && admissionForm.codiceColore().invalid()"
+          >
+            <ng-template #item let-color>
+              <div class="flex flex-row items-center gap-2">
+                <span
+                  [style.background-color]="color.hexValue"
+                  class="inline-block size-5 h-5 rounded-md"
+                ></span>
+                <span>{{ color.displayName }}</span>
+              </div>
+            </ng-template>
+            <ng-template #selectedItem let-color>
+              <div class="flex flex-row items-center gap-2">
+                <span
+                  [style.background-color]="color.hexValue"
+                  class="inline-block size-5 h-5 rounded-md"
+                ></span>
+                <span>{{ color.displayName }}</span>
+              </div>
+            </ng-template>
+          </p-select>
+          @if (admissionForm.codiceColore().touched() && admissionForm.codiceColore().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.codiceColore().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+
+        <!-- PATOLOGIA SOSPETTA -->
+        <div class="flex flex-col gap-1.5">
+          <label for="patologia" class="text-sm font-medium">Patologia Sospetta *</label>
+          <p-select
+            inputId="patologia"
+            [options]="pathologies()"
+            optionValue="code"
+            optionLabel="description"
+            placeholder="Seleziona patologia..."
+            [filter]="true"
+            filterBy="code,description"
+            fluid
+            [ngModel]="admissionForm.patologiaCode().value()"
+            (ngModelChange)="admissionForm.patologiaCode().value.set($event)"
+            (onBlur)="admissionForm.patologiaCode().markAsTouched()"
+            [invalid]="admissionForm.patologiaCode().touched() && admissionForm.patologiaCode().invalid()"
+          >
+            <ng-template #item let-pat>
+              <span>{{ pat.code }} — {{ pat.description }}</span>
+            </ng-template>
+          </p-select>
+          @if (admissionForm.patologiaCode().touched() && admissionForm.patologiaCode().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.patologiaCode().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+
+        <!-- MODALITÀ DI ARRIVO -->
+        <div class="flex flex-col gap-1.5">
+          <label for="modalitaArrivo" class="text-sm font-medium">Modalità di Arrivo *</label>
+          <p-select
+            inputId="modalitaArrivo"
+            [options]="arrivalModes()"
+            optionValue="code"
+            optionLabel="description"
+            placeholder="Seleziona modalità..."
+            fluid
+            [ngModel]="admissionForm.modalitaArrivoCode().value()"
+            (ngModelChange)="admissionForm.modalitaArrivoCode().value.set($event)"
+            (onBlur)="admissionForm.modalitaArrivoCode().markAsTouched()"
+            [invalid]="admissionForm.modalitaArrivoCode().touched() && admissionForm.modalitaArrivoCode().invalid()"
+          />
+          @if (admissionForm.modalitaArrivoCode().touched() && admissionForm.modalitaArrivoCode().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ admissionForm.modalitaArrivoCode().errors()[0]?.message }}
+            </small>
+          }
+        </div>
+      </div>
+
+      <!-- NOTE TRIAGE (P-TEXTAREA) -->
+      <div class="flex flex-col gap-1.5">
+        <label for="noteTriage" class="text-sm font-medium">Note Cliniche Triage</label>
+        <textarea
+          pTextarea
+          id="noteTriage"
+          rows="3"
+          placeholder="Parametri vitali, sintomatologia riferita, allergie..."
+          [formField]="admissionForm.noteTriage"
+          class="w-full"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- BARRA AZIONI FINALE -->
+    <div class="flex items-center justify-end gap-3">
+      <p-button
+        type="button"
+        label="Azzera Campi"
+        icon="pi pi-times"
+        severity="secondary"
+        [text]="true"
+        (onClick)="resetForm()"
+      />
+      <p-button
+        type="submit"
+        label="Conferma Accettazione"
+        icon="pi pi-check"
+        [loading]="admissionForm().submitting()"
+        [disabled]="admissionForm().invalid() || admissionForm().submitting()"
+      />
+    </div>
+  </form>
+</section>
