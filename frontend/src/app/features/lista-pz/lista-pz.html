@@ -11,11 +11,29 @@
       [(ngModel)]="searchQuery"
     />
   </div>
-  <div>
-    @for (color of triageColors(); track color.code){
-      <p>{{color.code}} - {{color.displayName}}</p>
+
+  <div class="flex flex-wrap items-center gap-1.5">
+    @for (color of triageColorBtn(); track color.code){
+      <p-button
+        [label]="color.code"
+        size="small"
+        [outlined]="selectedColorCode() !== color.code"
+        (onClick)="selectColorCodeFilter(color.code)"
+      />
     }
   </div>
+
+
+<!--  <div class="flex flex-wrap items-center gap-1.5">-->
+<!--    @for (color of triageColors(); track color.code){-->
+<!--      <p-button-->
+<!--        [label]="color.displayName"-->
+<!--        sizes="small"-->
+<!--        [outlined]="selectedColorCode() !== color.code"-->
+<!--        (onClick)="setColorCodeFilter(color.code)"-->
+<!--      />-->
+<!--    }-->
+<!--  </div>-->
 </div>
 
 <div class="rounded-xl overflow-hidden">

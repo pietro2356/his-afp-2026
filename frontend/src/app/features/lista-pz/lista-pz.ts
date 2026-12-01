@@ -38,9 +38,21 @@ export class ListaPz {
         catchError(() => of([] as TriageColorDTO[]))
       ),
     {
-      initialValue: []
+      initialValue: [],
     }
   );
+
+  protected readonly triageColorBtn = computed(() => {
+    const tc= this.triageColors();
+    tc.push({
+      code: 'ALL',
+      displayName: 'Tutto',
+      priority: 0,
+      hexValue: '#EEE',
+    });
+
+    return tc;
+  })
 
   protected readonly filteredAdmissions = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -124,4 +136,12 @@ export class ListaPz {
   }
 
   protected readonly StatoEnum = StatoEnum;
+
+  protected selectColorCodeFilter(code: string) {
+    if (code === this.selectedColorCode()){
+      this.selectedColorCode.set('ALL');
+    }else {
+      this.selectedColorCode.set(code);
+    }
+  }
 }
