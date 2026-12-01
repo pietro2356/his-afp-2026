@@ -23,8 +23,4 @@ export class Resources {
         }
       })
   }
-
-  public fetchPathoFromAPi(){
-    toSignal(this.#gestioneRisorse.getAllPathologies({}));
-  }
 }

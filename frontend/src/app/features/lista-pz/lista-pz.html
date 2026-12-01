@@ -1,6 +1,26 @@
+<p-toast/>
+<!-- FILTRI RICERCA PZ -->
+<div class="flex flex-col justify-between gap-3 p-4 rounded-xl bg-surface-0">
+  <div class="relative w-full lg:w-80">
+    <input
+      id=""
+      pInputText
+      type="text"
+      placeholder="Cerca per Anagrafica, CF o Braccialetto..."
+      class="w-full pl-9"
+      [(ngModel)]="searchQuery"
+    />
+  </div>
+  <div>
+    @for (color of triageColors(); track color.code){
+      <p>{{color.code}} - {{color.displayName}}</p>
+    }
+  </div>
+</div>
+
 <div class="rounded-xl overflow-hidden">
   <p-table
-    [value]="admService.listaPz()"
+    [value]="filteredAdmissions()"
     [loading]="admService.loading()"
     dataKey="id"
   >
@@ -45,6 +65,65 @@
         <td>
           <div class="font-semibold text-surface-900">{{adm.paziente.cognome}} {{adm.paziente.nome}}</div>
           <div class="text-xs text-surface-500 font-mono">{{adm.paziente.codiceFiscale}} - {{adm.paziente.sex}} - {{adm.paziente.dataNascita | date:'dd/MM/yyyy'}}</div>
+        </td>
+        <td>
+          <div class="text-sm font-medium">{{adm.patologia.description}}</div>
+          <div class="flex items-center gap-2 text-xs mt-0.5">
+            <span class="inline-flex items-center gap-1">
+              <i>{{ getArrivalModeIcon(adm.arrivalMode.code) }}</i>
+              {{adm.arrivalMode.description}}
+            </span>
+            @if (adm.noteTriage){
+              <i
+                class="pi pi-info-circle text-primary cursor-pointer"
+                [pTooltip]="adm.noteTriage"
+                tooltipPosition="top"
+              ></i>
+            }
+          </div>
+        </td>
+        <td>
+          <p-tag
+            [severity]="getStatoSeverity(adm.stato)"
+            [value]="getStatoValue(adm.stato)"
+          />
+        </td>
+        <td class="text-right">
+          <div class="inline-flex items-center gap-3">
+            @if (adm.stato === StatoEnum.Att) {
+              <!--  ATT -> VIS -->
+              <p-button
+                icon="pi pi-heart"
+                severity="info"
+                size="small"
+                [outlined]="true"
+                pTooltip="Prendi in carico (In visita)"
+                tooltipPosition="left"
+                (onClick)="onChangeStatus(adm.id, StatoEnum.Vis)"
+              />
+            }
+            @if (adm.stato === StatoEnum.Vis) {
+              <!--  VIS -> OBI -->
+              <p-button
+                icon="pi pi-eye"
+                severity="secondary"
+                size="small"
+                [outlined]="true"
+                pTooltip="Sposta in Osservazione"
+                tooltipPosition="left"
+                (onClick)="onChangeStatus(adm.id, StatoEnum.Obi)"
+              />
+            }
+            <p-button
+              icon="pi pi-check-circle"
+              severity="success"
+              size="small"
+              [outlined]="true"
+              pTooltip="Dimetti paziente"
+              tooltipPosition="left"
+              (onClick)="onChangeStatus(adm.id, StatoEnum.Dim)"
+            />
+          </div>
         </td>
       </tr>
     </ng-template>

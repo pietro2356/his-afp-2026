@@ -5,6 +5,7 @@ import { provideOptimus } from '@openng/optimus-ui/config';
 import Aura from '@openng/optimus-ui-themes/aura';
 import { provideApi } from './core/api';
 import { environment } from '../environments/environment';
+import { MessageService } from '@openng/optimus-ui/api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
         },
       },
     }),
-    provideApi(environment.apiUrl)
+    provideApi(environment.apiUrl),
+    MessageService
   ],
 };

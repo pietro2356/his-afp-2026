@@ -1,6 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 import { AdmissionControllerService, AdmissionResponseDTO } from '../api';
 import { finalize } from 'rxjs';
+import StatoEnum = AdmissionResponseDTO.StatoEnum;
 
 @Service()
 export class Admissions {
@@ -31,5 +32,32 @@ export class Admissions {
       })
   }
 
-  public changeStato(): void{}
+  public changeStato(id: number, nuovoStato: StatoEnum, onSuccess?: () => void): void{
+    this.#admController.updateStato(id, nuovoStato).subscribe({
+      next: (res) => {
+        const data = res.data;
+        if (!data) return;
+
+        if (nuovoStato === StatoEnum.Dim){
+          // const nuovaListaPz
+          //   = this.#listaPz().filter((item) => item.id !== id);
+          //
+          // this.#listaPz.set(nuovaListaPz);
+
+          this.#listaPz.update((list) =>
+            list.filter((item) => item.id !== id)
+          );
+        }else {
+          this.#listaPz.update((list) =>
+            list.map(pz => (pz.id === id ? data : pz))
+          );
+        }
+
+        onSuccess?.();
+      },
+      error: (err) => {
+        console.error(err);
+      }
+    })
+  }
 }
