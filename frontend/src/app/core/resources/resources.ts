@@ -17,9 +17,6 @@ export class Resources {
       .subscribe({
         next: (res) => {
           this.#listaPatologie.set(res.data.content);
-        },
-        error: (error) => {
-          console.error(error);
         }
       })
   }

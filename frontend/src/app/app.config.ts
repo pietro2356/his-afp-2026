@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withErrorBoundaries } from '@angular/router';
 import { routes } from './app.routes';
 import { provideOptimus } from '@openng/optimus-ui/config';
@@ -8,6 +8,7 @@ import { environment } from '../environments/environment';
 import { MessageService } from '@openng/optimus-ui/api';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { httpErrorInterceptor } from './core/interceptor/http-error-interceptor';
+import { GlobalErrorHandler } from './core/handler/global-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,5 +25,9 @@ export const appConfig: ApplicationConfig = {
     provideApi(environment.apiUrl),
     MessageService,
     provideHttpClient(withInterceptors([httpErrorInterceptor])),
+    {
+      provide: ErrorHandler,
+      useClass: GlobalErrorHandler
+    }
   ],
 };
