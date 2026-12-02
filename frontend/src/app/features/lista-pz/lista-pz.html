@@ -1,4 +1,16 @@
 <p-toast/>
+
+<div class="flex flex-col items-center">
+  <div class="text-sm text-surface-500 mt-1">Pazienti presenti in pronto Soccorso: {{filteredAdmissions().length}}</div>
+  <p-button
+    label="Aggiorna lista Pazienti"
+    icon="pi pi-refresh"
+    severity="secondary"
+    [loading]="admService.loading()"
+    (onClick)="admService.fetchAdmissions()"
+  />
+</div>
+
 <!-- FILTRI RICERCA PZ -->
 <div class="flex flex-col justify-between gap-3 p-4 rounded-xl bg-surface-0">
   <div class="relative w-full lg:w-80">

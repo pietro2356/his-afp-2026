@@ -6,14 +6,13 @@ import Aura from '@openng/optimus-ui-themes/aura';
 import { provideApi } from './core/api';
 import { environment } from '../environments/environment';
 import { MessageService } from '@openng/optimus-ui/api';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { httpErrorInterceptor } from './core/interceptor/http-error-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(
-      routes,
-      withErrorBoundaries()
-    ),
+    provideRouter(routes, withErrorBoundaries()),
     provideOptimus({
       theme: {
         preset: Aura,
@@ -23,6 +22,7 @@ export const appConfig: ApplicationConfig = {
       },
     }),
     provideApi(environment.apiUrl),
-    MessageService
+    MessageService,
+    provideHttpClient(withInterceptors([httpErrorInterceptor])),
   ],
 };
