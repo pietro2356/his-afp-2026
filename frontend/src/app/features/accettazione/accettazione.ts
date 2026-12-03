@@ -4,7 +4,11 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import {
   AdmissionControllerService,
   AdmissionRequestDTO,
+  ArrivalModeDTO,
+  GestioneRisorseSIOService,
+  PathologyDTO,
   PatientControllerService,
+  TriageColorDTO,
 } from '../../core/api';
 import {
   FieldState,
@@ -14,18 +18,35 @@ import {
   pattern,
   required,
 } from '@angular/forms/signals';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
 import { Admissions } from '../../core/admissions/admissions';
 import { Toast } from '@openng/optimus-ui/toast';
-import { Tag } from '@openng/optimus-ui/tag';
-import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { Tag } from 'primeng/tag';
+import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from '@openng/optimus-ui/api';
+import { MessageModule } from 'primeng/message';
+import { DatePicker } from 'primeng/datepicker';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { PathologiesDTO } from '../../core/api/model/pathologiesDTO';
+import { Select } from 'primeng/select';
+import { Row } from '../../core/directives/row';
+import { Textarea } from 'primeng/textarea';
 
 type DeepRequired<T> = {
   [K in keyof T]-?: T[K] extends object ? DeepRequired<T[K]> : T[K];
 };
 
-type AdmissionFormModel = DeepRequired<AdmissionRequestDTO>;
+// type AdmissionFormModel = Omit<DeepRequired<AdmissionRequestDTO>, 'paziente'> & {
+//   paziente: Omit<DeepRequired<AdmissionRequestDTO>['paziente'], 'dataNascita'> & {
+//     dataNascita: Date | null;
+//   };
+// };
+
+type AdmissionFormModel = Omit<DeepRequired<AdmissionRequestDTO>, 'paziente'> & {
+  paziente: Omit<DeepRequired<AdmissionRequestDTO>['paziente'], 'dataNascita'> & {
+    dataNascita: Date | null;
+  }
+};
 
 function createInitialAdmission(): AdmissionFormModel {
   return {
@@ -33,7 +54,7 @@ function createInitialAdmission(): AdmissionFormModel {
       codiceFiscale: '',
       nome: '',
       cognome: '',
-      dataNascita: '',
+      dataNascita: null,
       sex: 'M',
       indirizzoVia: '',
       indirizzoCivico: '',
@@ -48,19 +69,65 @@ function createInitialAdmission(): AdmissionFormModel {
 }
 
 @Component({
-  imports: [ButtonDirective, Toast, FormRoot, Tag, InputTextModule, FormField, ButtonDirective],
+  imports: [
+    ButtonDirective,
+    Toast,
+    FormRoot,
+    Tag,
+    InputTextModule,
+    FormField,
+    ButtonDirective,
+    MessageModule,
+    DatePicker,
+    Select,
+    Row,
+    Textarea,
+  ],
   selector: 'sio-accettazione',
   styleUrl: './accettazione.css',
   templateUrl: './accettazione.html',
-  providers: [MessageService]
+  providers: [MessageService],
 })
 export class Accettazione {
   readonly #admService = inject(Admissions);
   readonly #admController = inject(AdmissionControllerService);
   readonly #patientController = inject(PatientControllerService);
+  readonly #risorseService = inject(GestioneRisorseSIOService);
 
-  protected readonly statoFormPaziente = signal<'IDLE' | 'FOUND' | 'NEW'>('FOUND');
+  protected readonly today = new Date();
+
+  protected readonly statoFormPaziente = signal<'IDLE' | 'FOUND' | 'NEW'>('IDLE');
   protected readonly ricercaPzInCorso = signal<boolean>(false);
+
+  protected readonly triageColors = toSignal(
+    this.#risorseService.getAllTriageColors().pipe(
+      map((res) => res.data ?? []),
+      catchError(() => of([] as TriageColorDTO[])),
+    ),
+    {
+      initialValue: [],
+    },
+  );
+
+  protected readonly pathologies = toSignal(
+    this.#risorseService.getAllPathologies().pipe(
+      map((res) => res.data ?? []),
+      catchError(() => of([] as PathologyDTO[])),
+    ),
+    {
+      initialValue: [],
+    },
+  );
+
+  protected readonly arrivalModes = toSignal(
+    this.#risorseService.getAllArrivalModes().pipe(
+      map((res) => res.data ?? []),
+      catchError(() => of([] as ArrivalModeDTO[])),
+    ),
+    {
+      initialValue: [],
+    },
+  );
 
   protected readonly admissionModel = signal<AdmissionFormModel>(createInitialAdmission());
 
@@ -69,12 +136,16 @@ export class Accettazione {
     (schemaPath) => {
       // ARRIVAL_MODE
       required(schemaPath.arrivalModeCode, {
+        when: ({ state }) => state.touched(),
         message: 'Campo obbligatorio',
       });
-      maxLength(schemaPath.arrivalModeCode, 10, { message: 'Il valore massimo è di 10 caratteri' });
+      maxLength(schemaPath.arrivalModeCode, 10, {
+        message: 'Il valore massimo è di 10 caratteri',
+      });
 
       // CF
       required(schemaPath.paziente.codiceFiscale, {
+        when: ({ state }) => state.touched(),
         message: 'Il campo Codice Fiscale è obbligatorio',
       });
       minLength(schemaPath.paziente.codiceFiscale, 16, {
@@ -88,12 +159,22 @@ export class Accettazione {
       });
 
       // ANAGRAFICA
-      required(schemaPath.paziente.nome, { message: 'Il campo Nome è obbligatorio' });
-      required(schemaPath.paziente.cognome, { message: 'Il campo Cognome è obbligatorio' });
+      required(schemaPath.paziente.nome, {
+        when: ({ state }) => state.touched(),
+        message: 'Il campo Nome è obbligatorio',
+      });
+      required(schemaPath.paziente.cognome, {
+        when: ({ state }) => state.touched(),
+        message: 'Il campo Cognome è obbligatorio',
+      });
       required(schemaPath.paziente.dataNascita, {
+        when: ({ state }) => state.touched(),
         message: 'Il campo Data di Nascita è obbligatorio',
       });
-      required(schemaPath.paziente.sex, { message: 'Il campo Sesso è obbligatorio' });
+      required(schemaPath.paziente.sex, {
+        // when: ({ state }) => state.touched(),
+        message: 'Il campo Sesso è obbligatorio',
+      });
 
       // RESIDENZA
       maxLength(schemaPath.paziente.indirizzoVia, 255, { message: 'Massimo 255 caratteri' });
@@ -102,20 +183,28 @@ export class Accettazione {
       maxLength(schemaPath.paziente.provincia, 5, { message: 'Massimo 5 caratteri' });
 
       // TRIAGE
-      required(schemaPath.pathologyCode, { message: 'La patologia è obbligatoria' });
-      required(schemaPath.triageColorCode, { message: 'Il codice colore è obbligatorio' });
+      required(schemaPath.pathologyCode, {
+        when: ({ state }) => state.touched(),
+        message: 'La patologia è obbligatoria',
+      });
+      required(schemaPath.triageColorCode, {
+        when: ({ state }) => state.touched(),
+        message: 'Il codice colore è obbligatorio',
+      });
     },
     {
       submission: {
         action: async (field) => {
           const raw = field().value();
 
+          if (!raw.paziente.dataNascita) return;
+
           const adm: AdmissionRequestDTO = {
             paziente: {
               codiceFiscale: raw.paziente.codiceFiscale.toUpperCase().trim(),
               nome: raw.paziente.nome.trim(),
               cognome: raw.paziente.cognome.trim(),
-              dataNascita: raw.paziente.dataNascita,
+              dataNascita: this.#formatDateToIso(raw.paziente.dataNascita) ?? null,
               sex: raw.paziente.sex,
               indirizzoVia: raw.paziente.indirizzoVia.trim() || undefined,
               indirizzoCivico: raw.paziente.indirizzoCivico.trim() || undefined,
@@ -127,7 +216,7 @@ export class Accettazione {
             pathologyCode: raw.pathologyCode,
             triageColorCode: raw.triageColorCode,
           };
-          this.#admController.accettaPaziente(adm);
+          await this.#admController.accettaPaziente(adm);
         },
       },
     },
@@ -156,7 +245,7 @@ export class Accettazione {
               codiceFiscale: data.codiceFiscale ?? cf,
               nome: data.nome ?? '',
               cognome: data.cognome ?? '',
-              dataNascita: data.dataNascita ?? '',
+              dataNascita: data.dataNascita ? new Date(`${data.dataNascita}T00:00:00`) : null,
               sex: data.sex ?? 'M',
               indirizzoVia: data.indirizzoVia ?? '',
               indirizzoCivico: data.indirizzoCivico ?? '',
@@ -173,5 +262,13 @@ export class Accettazione {
 
   protected checkIfFormFieldIsInvalid(ff: FieldState<string, string>) {
     return ff.touched() && ff.invalid();
+  }
+
+  #formatDateToIso(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
   }
 }
