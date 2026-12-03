@@ -1,9 +1,9 @@
 import { Component, inject, input } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
-  imports: [Button, RouterLink],
+  imports: [Button],
   selector: 'sio-routing-error',
   styleUrl: './routing-error.css',
   templateUrl: './routing-error.html',

@@ -1,19 +1,25 @@
 import { Component, inject, signal } from '@angular/core';
-import { SearchInput } from '../../ui/search-input/search-input';
-import { Card } from '@openng/optimus-ui/card';
-import { Button } from '@openng/optimus-ui/button';
-import { AdmissionControllerService, AdmissionRequestDTO } from '../../core/api';
+
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import {
-  FieldTree,
-  form,
+  AdmissionControllerService,
+  AdmissionRequestDTO,
+  PatientControllerService,
+} from '../../core/api';
+import {
+  FieldState,
+  form, FormField, FormRoot,
   maxLength,
   minLength,
   pattern,
   required,
-  TreeValidationResult,
 } from '@angular/forms/signals';
-import { async } from 'rxjs';
+import { finalize } from 'rxjs';
 import { Admissions } from '../../core/admissions/admissions';
+import { Toast } from '@openng/optimus-ui/toast';
+import { Tag } from '@openng/optimus-ui/tag';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { MessageService } from '@openng/optimus-ui/api';
 
 type DeepRequired<T> = {
   [K in keyof T]-?: T[K] extends object ? DeepRequired<T[K]> : T[K];
@@ -42,14 +48,19 @@ function createInitialAdmission(): AdmissionFormModel {
 }
 
 @Component({
-  imports: [SearchInput, Card, Button],
+  imports: [ButtonDirective, Toast, FormRoot, Tag, InputTextModule, FormField, ButtonDirective],
   selector: 'sio-accettazione',
   styleUrl: './accettazione.css',
   templateUrl: './accettazione.html',
+  providers: [MessageService]
 })
 export class Accettazione {
   readonly #admService = inject(Admissions);
   readonly #admController = inject(AdmissionControllerService);
+  readonly #patientController = inject(PatientControllerService);
+
+  protected readonly statoFormPaziente = signal<'IDLE' | 'FOUND' | 'NEW'>('FOUND');
+  protected readonly ricercaPzInCorso = signal<boolean>(false);
 
   protected readonly admissionModel = signal<AdmissionFormModel>(createInitialAdmission());
 
@@ -117,8 +128,50 @@ export class Accettazione {
             triageColorCode: raw.triageColorCode,
           };
           this.#admController.accettaPaziente(adm);
-        }
+        },
       },
     },
   );
+
+  protected cercaPazientePerCF(): void {
+    const cf = this.admissionForm.paziente.codiceFiscale().value().trim().toUpperCase();
+    if (this.admissionForm.paziente.codiceFiscale().invalid()) {
+      this.admissionForm.paziente.codiceFiscale().markAsTouched();
+      return;
+    }
+
+    this.ricercaPzInCorso.set(true);
+
+    this.#patientController
+      .getPatientByCF(cf)
+      .pipe(finalize(() => this.ricercaPzInCorso.set(false)))
+      .subscribe({
+        next: (res) => {
+          const data = res.data;
+          if (!data) return;
+
+          this.admissionModel.update((curr) => ({
+            ...curr,
+            paziente: {
+              codiceFiscale: data.codiceFiscale ?? cf,
+              nome: data.nome ?? '',
+              cognome: data.cognome ?? '',
+              dataNascita: data.dataNascita ?? '',
+              sex: data.sex ?? 'M',
+              indirizzoVia: data.indirizzoVia ?? '',
+              indirizzoCivico: data.indirizzoCivico ?? '',
+              provincia: data.provincia ?? '',
+              comune: data.cognome ?? '',
+            },
+          }));
+
+          this.statoFormPaziente.set('FOUND');
+        },
+        error: () => this.statoFormPaziente.set('NEW'),
+      });
+  }
+
+  protected checkIfFormFieldIsInvalid(ff: FieldState<string, string>) {
+    return ff.touched() && ff.invalid();
+  }
 }

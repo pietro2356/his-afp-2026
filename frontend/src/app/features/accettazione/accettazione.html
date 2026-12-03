@@ -1,0 +1,114 @@
+<section class="max-w-4xl mx-auto space-y-6">
+  <p-toast/>
+
+  <!-- INTESTAZIONE + RICERCA -->
+  <div class="flex flex-col justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold">
+        Accettazione Paziente
+      </h2>
+    </div>
+  </div>
+  <!-- FORM -->
+
+  <form [formRoot]="admissionForm" class="space-y-5">
+    <!--  SEZIONE 1: ANAGRAFICA  -->
+    <div class="p-6 rounded-2xl bg-surface-0">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold gap-2">
+          <span>1. Dati Anagrafici</span>
+        </h3>
+        @if (statoFormPaziente() === 'FOUND'){
+          <p-tag severity="info" value="Paziente già censito"/>
+        } @else if (statoFormPaziente() === 'NEW'){
+          <p-tag severity="success" value="Nuovo paziente"/>
+        }
+      </div>
+
+      <!--   RICERCA BY CF   -->
+      <div class="flex flex-col gap-1.5 items-center">
+        <div class="flex gap-2">
+          @let cf = admissionForm.paziente.codiceFiscale;
+          <label for="codiceFiscale" class="text-sm font-medium">
+            Codice Fiscale *
+          </label>
+          <input
+            pInputText
+            id="codiceFiscale"
+            type="text"
+            placeholder="ABCDEF00A99A000A"
+            class="w-full font-mono uppercase"
+            // [invalid]="checkIfFormFieldIsInvalid(cf())"
+            [formField]="cf"
+          />
+          <button
+            pButton
+            data-p-icon="search"
+            severity="secondary"
+            [disabled]="ricercaPzInCorso() || cf().invalid()"
+            (click)="cercaPazientePerCF()"
+          >
+            @if (ricercaPzInCorso()) {
+              <svg data-p-icon="spinner" class="animate-spin"></svg>
+              Ricerca in corso...
+            } @else {
+              <svg data-p-icon="check"></svg>
+              Cerca
+            }
+          </button>
+        </div>
+
+        @if (cf().touched() && cf().invalid()){
+          <small class="text-red-500 text-sx">
+            {{cf().errors()[0]?.message}}
+          </small>
+        }
+      </div>
+
+      <!--   NOME E COGNOME   -->
+      <div class="grid grid-cols-1 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="nome">Nome *</label>
+          <input
+            pInputText
+            type="text"
+            id="nome"
+            placeholder="Mario"
+            class="w-full"
+            [formField]="admissionForm.paziente.nome"
+          />
+          @let nome = admissionForm.paziente.nome();
+          @if (nome.touched() && nome.invalid()){
+            <small class="text-red-500 text-sx">
+              {{nome.errors()[0]?.message}}
+            </small>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          @let cognome = admissionForm.paziente.cognome;
+          <label for="cognome">Cognome *</label>
+          <input
+            pInputText
+            type="text"
+            id="cognome"
+            placeholder="Rossi"
+            class="w-full"
+            [formField]="cognome"
+          />
+          @if (cognome().touched() && cognome().invalid()){
+            <small class="text-red-500 text-sx">
+              {{cognome().errors()[0]?.message}}
+            </small>
+          }
+        </div>
+
+
+      </div>
+    </div>
+
+    <!--  SEZIONE 2: RESIDENZA  -->
+    <!--  SEZIONE 3: SANITARIA  -->
+  </form>
+
+</section>
