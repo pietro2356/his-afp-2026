@@ -27,10 +27,10 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { MessageModule } from 'primeng/message';
 import { DatePicker } from 'primeng/datepicker';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { PathologiesDTO } from '../../core/api/model/pathologiesDTO';
 import { Select } from 'primeng/select';
 import { Row } from '../../core/directives/row';
 import { Textarea } from 'primeng/textarea';
+import { Router } from '@angular/router';
 
 type DeepRequired<T> = {
   [K in keyof T]-?: T[K] extends object ? DeepRequired<T[K]> : T[K];
@@ -93,6 +93,8 @@ export class Accettazione {
   readonly #admController = inject(AdmissionControllerService);
   readonly #patientController = inject(PatientControllerService);
   readonly #risorseService = inject(GestioneRisorseSIOService);
+  readonly #msgService = inject(MessageService);
+  readonly #router = inject(Router);
 
   protected readonly today = new Date();
 
@@ -216,7 +218,14 @@ export class Accettazione {
             pathologyCode: raw.pathologyCode,
             triageColorCode: raw.triageColorCode,
           };
-          await this.#admController.accettaPaziente(adm);
+          const created = await this.#admService.accettaPaziente(adm);
+          this.#msgService.add({
+            severity: 'success',
+            summary: 'Accettazione Completata',
+            detail: `Assegnato braccialetto ${created?.braccialetto ?? ''}`,
+          });
+
+          await this.#router.navigate(['/lista-pz']);
         },
       },
     },
