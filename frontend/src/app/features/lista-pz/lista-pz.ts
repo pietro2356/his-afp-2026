@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Admissions } from '../../core/admissions/admissions';
+import { Admissions } from '@core/admissions/admissions';
 import { TableModule } from 'primeng/table';
-import { Row } from '../../core/directives/row';
+import { Row } from '@core/directives/row';
 import { DatePipe } from '@angular/common';
 import { Tooltip } from 'primeng/tooltip';
 import { Tag } from 'primeng/tag';
-import { AdmissionResponseDTO, GestioneRisorseSIOService, TriageColorDTO } from '../../core/api';
+import { AdmissionResponseDTO, GestioneRisorseSIOService, TriageColorDTO } from '@core/api';
 import StatoEnum = AdmissionResponseDTO.StatoEnum;
 import { MessageService } from 'primeng/api';
 import { Toast } from 'primeng/toast';

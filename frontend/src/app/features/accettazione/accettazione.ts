@@ -26,9 +26,9 @@ import {
   PathologyDTO,
   PatientControllerService,
   TriageColorDTO,
-} from '../../core/api';
-import { Admissions } from '../../core/admissions/admissions';
-import { Row } from '../../core/directives/row';
+} from '@core/api';
+import { Admissions } from '@core/admissions/admissions';
+import { Row } from '@core/directives/row';
 
 type DeepRequired<T> = {
   [K in keyof T]-?: T[K] extends object ? DeepRequired<T[K]> : T[K];

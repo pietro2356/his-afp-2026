@@ -1,8 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { IApiResponse, IPathology, Page, TApiResponsePathology } from './resources.models';
+import { IPathology, TApiResponsePathology } from './resources.models';
 import { GestioneRisorseSIOService } from '../api';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 @Service()
 export class Resources {

@@ -1,10 +1,9 @@
 import { Routes } from '@angular/router';
-import { MainLayout } from './layout/main-layout/main-layout';
-import { RisLayout } from './layout/ris-layout/ris-layout';
+import { MainLayout } from '@layout/main-layout/main-layout';
+import { RisLayout } from '@layout/ris-layout/ris-layout';
 import { StatoServiziSio } from './features/stato-sio/stato-servizi-sio/stato-servizi-sio';
-import { RoutingError } from './ui/errors/routing-error/routing-error';
+import { RoutingError } from '@ui/errors/routing-error/routing-error';
 
-// /ris
 export const routes: Routes = [
   {
     path: '',

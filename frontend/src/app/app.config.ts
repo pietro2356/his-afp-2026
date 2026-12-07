@@ -2,12 +2,12 @@ import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } f
 import { provideRouter, withErrorBoundaries } from '@angular/router';
 import { routes } from './app.routes';
 import Aura from '@primeuix/themes/aura';
-import { provideApi } from './core/api';
+import { provideApi } from '@core/api';
 import { environment } from '../environments/environment';
 import { MessageService } from 'primeng/api';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { httpErrorInterceptor } from './core/interceptor/http-error-interceptor';
-import { GlobalErrorHandler } from './core/handler/global-error-handler';
+import { httpErrorInterceptor } from '@core/interceptor/http-error-interceptor';
+import { GlobalErrorHandler } from '@core/handler/global-error-handler';
 import { providePrimeNG } from 'primeng/config';
 
 export const appConfig: ApplicationConfig = {

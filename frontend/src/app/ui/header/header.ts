@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { Divider } from 'primeng/divider';
-import { ToggleTheme } from '../toggle-theme/toggle-theme';
+import { ToggleTheme } from '@ui/toggle-theme/toggle-theme';
 import { NgOptimizedImage } from '@angular/common';
-import { Resources } from '../../core/resources/resources';
+import { Resources } from '@core/resources/resources';
 
 @Component({
   imports: [Divider, ToggleTheme, NgOptimizedImage],

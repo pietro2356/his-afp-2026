@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { Header } from '../../ui/header/header';
-import { Sidebar } from '../../ui/sidebar/sidebar';
+import { Header } from '@ui/header/header';
+import { Sidebar } from '@ui/sidebar/sidebar';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
