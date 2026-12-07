@@ -2,13 +2,15 @@
 
 <div class="flex flex-col items-center">
   <div class="text-sm text-surface-500 mt-1">Pazienti presenti in pronto Soccorso: {{filteredAdmissions().length}}</div>
-  <p-button
-    label="Aggiorna lista Pazienti"
-    icon="pi pi-refresh"
+  <button
+    pButton
     severity="secondary"
-    [loading]="admService.loading()"
-    (onClick)="admService.fetchAdmissions()"
-  />
+    [disabled]="admService.loading()"
+    (click)="admService.fetchAdmissions()"
+  >
+    <svg pIcon="refresh"></svg>
+    Aggiorna lista Pazienti
+  </button>
 </div>
 
 <!-- FILTRI RICERCA PZ -->
@@ -26,26 +28,14 @@
 
   <div class="flex flex-wrap items-center gap-1.5">
     @for (color of triageColorBtn(); track color.code){
-      <p-button
-        [label]="color.code"
+      <button
+        pButton
         size="small"
         [outlined]="selectedColorCode() !== color.code"
-        (onClick)="selectColorCodeFilter(color.code)"
-      />
+        (click)="selectColorCodeFilter(color.code)"
+      >{{color.code}}</button>
     }
   </div>
-
-
-<!--  <div class="flex flex-wrap items-center gap-1.5">-->
-<!--    @for (color of triageColors(); track color.code){-->
-<!--      <p-button-->
-<!--        [label]="color.displayName"-->
-<!--        sizes="small"-->
-<!--        [outlined]="selectedColorCode() !== color.code"-->
-<!--        (onClick)="setColorCodeFilter(color.code)"-->
-<!--      />-->
-<!--    }-->
-<!--  </div>-->
 </div>
 
 <div class="rounded-xl overflow-hidden">
@@ -56,12 +46,12 @@
   >
     <ng-template #header>
       <tr>
-        <th class="w-36">Triage</th>
-        <th class="w-36">Braccialetto</th>
-        <th>Paziente</th>
-        <th>Patologia / Arrivo</th>
-        <th class="w-40">Stato</th>
-        <th class="w-44 text-right">Azioni rapide</th>
+        <th id="triage_col" class="w-36">Triage</th>
+        <th id="braccialetto_col" class="w-36">Braccialetto</th>
+        <th id="pz_col">Paziente</th>
+        <th id="patologia_col">Patologia / Arrivo</th>
+        <th id="stato_col" class="w-40">Stato</th>
+        <th id="azioni_col" class="w-44 text-right">Azioni rapide</th>
       </tr>
     </ng-template>
 
@@ -105,10 +95,16 @@
             </span>
             @if (adm.noteTriage){
               <i
-                class="pi pi-info-circle text-primary cursor-pointer"
+                class="text-primary cursor-pointer"
                 [pTooltip]="adm.noteTriage"
                 tooltipPosition="top"
-              ></i>
+              ><svg pIcon="info-circle" [size]="16"></svg></i>
+            }@else{
+              <i
+                class="text-primary cursor-pointer"
+                pTooltip="No note"
+                tooltipPosition="top"
+              ><svg pIcon="info-circle" color="orange"></svg></i>
             }
           </div>
         </td>
@@ -122,37 +118,42 @@
           <div class="inline-flex items-center gap-3">
             @if (adm.stato === StatoEnum.Att) {
               <!--  ATT -> VIS -->
-              <p-button
-                icon="pi pi-heart"
+              <button
+                pButton
+                [iconOnly]="true"
                 severity="info"
                 size="small"
                 [outlined]="true"
                 pTooltip="Prendi in carico (In visita)"
                 tooltipPosition="left"
-                (onClick)="onChangeStatus(adm.id, StatoEnum.Vis)"
-              />
+                (click)="onChangeStatus(adm.id, StatoEnum.Vis)"
+            ><svg pIcon="heart"></svg></button>
             }
             @if (adm.stato === StatoEnum.Vis) {
               <!--  VIS -> OBI -->
-              <p-button
-                icon="pi pi-eye"
+              <button
+                pButton
+                [iconOnly]="true"
                 severity="secondary"
                 size="small"
                 [outlined]="true"
                 pTooltip="Sposta in Osservazione"
                 tooltipPosition="left"
-                (onClick)="onChangeStatus(adm.id, StatoEnum.Obi)"
-              />
+                (click)="onChangeStatus(adm.id, StatoEnum.Obi)"
+            ><svg pIcon="eye"></svg></button>
             }
-            <p-button
-              icon="pi pi-check-circle"
+            <button
+              pButton
               severity="success"
+              [iconOnly]="true"
               size="small"
               [outlined]="true"
               pTooltip="Dimetti paziente"
               tooltipPosition="left"
-              (onClick)="onChangeStatus(adm.id, StatoEnum.Dim)"
-            />
+              (click)="onChangeStatus(adm.id, StatoEnum.Dim)"
+            >
+              <svg pIcon="check-circle"></svg>
+            </button>
           </div>
         </td>
       </tr>

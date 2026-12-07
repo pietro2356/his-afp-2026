@@ -1,37 +1,29 @@
-<section class="max-w-4xl mx-auto space-y-6">
-  <p-toast/>
-
-  <!-- INTESTAZIONE + RICERCA -->
+<section class="max-w-4xl mx-auto space-y-6 pb-8">
+  <!-- INTESTAZIONE -->
   <div class="flex flex-col justify-between gap-4">
     <div>
-      <h2 class="text-2xl font-bold">
-        Accettazione Paziente
-      </h2>
+      <h2 class="text-2xl font-bold">Accettazione Paziente</h2>
     </div>
   </div>
-  <!-- FORM -->
 
-  <form [formRoot]="admissionForm" class="space-y-5">
-    <!--  SEZIONE 1: ANAGRAFICA  -->
-    <div class="p-6 rounded-2xl bg-surface-0">
+  <!-- FORM -->
+  <form [formRoot]="admissionForm" class="space-y-6">
+    <!-- SEZIONE 1: ANAGRAFICA -->
+    <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 shadow-md ring-1 ring-surface-950/5 dark:ring-white/10 space-y-5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold gap-2">
-          <span>1. Dati Anagrafici</span>
-        </h3>
-        @if (statoFormPaziente() === 'FOUND'){
-          <p-tag severity="info" value="Paziente già censito"/>
-        } @else if (statoFormPaziente() === 'NEW'){
-          <p-tag severity="success" value="Nuovo paziente"/>
+        <h3 class="text-base font-semibold">1. Dati Anagrafici</h3>
+        @if (statoFormPaziente() === 'FOUND') {
+          <p-tag severity="info" value="Paziente già censito" />
+        } @else if (statoFormPaziente() === 'NEW') {
+          <p-tag severity="success" value="Nuovo paziente" />
         }
       </div>
 
-      <!--   RICERCA BY CF   -->
-      <div class="flex flex-col gap-1.5 items-center">
-        <div class="flex gap-2">
-          @let cf = admissionForm.paziente.codiceFiscale;
-          <label for="codiceFiscale" class="text-sm font-medium">
-            Codice Fiscale *
-          </label>
+      <!-- RICERCA BY CF (compatta, label sopra l'input) -->
+      <div class="flex flex-col gap-1.5 max-w-md">
+        @let cf = admissionForm.paziente.codiceFiscale;
+        <label for="codiceFiscale" class="text-sm font-medium">Codice Fiscale *</label>
+        <div class="flex items-center gap-2">
           <input
             pInputText
             id="codiceFiscale"
@@ -42,33 +34,35 @@
           />
           <button
             pButton
-            data-p-icon="search"
+            type="button"
+            size="small"
             severity="secondary"
-            [disabled]="cf().value().length === 0"
+            class="shrink-0 whitespace-nowrap"
+            [disabled]="cf().value().trim().length === 0 || ricercaPzInCorso()"
             (click)="cercaPazientePerCF()"
           >
             @if (ricercaPzInCorso()) {
-              <svg data-p-icon="spinner" class="animate-spin"></svg>
-              Ricerca in corso...
+              <i class="pi pi-spin pi-spinner text-xs"></i>
+              <span>Ricerca...</span>
             } @else {
-              <svg data-p-icon="check"></svg>
-              Cerca
+              <i class="pi pi-search text-xs"></i>
+              <span>Cerca</span>
             }
           </button>
         </div>
 
-        @if (cf().touched() && cf().invalid()){
-          <small class="text-red-500 text-sx">
-            {{cf().errors()[0]?.message}}
+        @if (cf().touched() && cf().invalid()) {
+          <small class="text-red-500 text-xs">
+            {{ cf().errors()[0]?.message }}
           </small>
         }
       </div>
 
-      <!--   NOME E COGNOME   -->
+      <!-- NOME, COGNOME, DATA NASCITA, SESSO -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div class="flex flex-col gap-1.5">
           @let nome = admissionForm.paziente.nome;
-          <label for="nome">Nome *</label>
+          <label for="nome" class="text-sm font-medium">Nome *</label>
           <input
             pInputText
             type="text"
@@ -77,26 +71,27 @@
             class="w-full"
             [formField]="nome"
           />
-          @if (nome().touched() && nome().invalid()){
-            <small class="text-red-500 text-sx">
-              {{nome().errors()[0]?.message}}
+          @if (nome().touched() && nome().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ nome().errors()[0]?.message }}
             </small>
           }
         </div>
 
         <div class="flex flex-col gap-1.5">
           @let cognome = admissionForm.paziente.cognome;
-          <label for="cognome">Cognome *</label>
+          <label for="cognome" class="text-sm font-medium">Cognome *</label>
           <input
             pInputText
             type="text"
             id="cognome"
             placeholder="Rossi"
+            class="w-full"
             [formField]="cognome"
           />
-          @if (cognome().touched() && cognome().invalid()){
-            <small class="text-red-500 text-sx">
-              {{cognome().errors()[0]?.message}}
+          @if (cognome().touched() && cognome().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ cognome().errors()[0]?.message }}
             </small>
           }
         </div>
@@ -104,54 +99,59 @@
         <!-- DATA NASCITA -->
         <div class="flex flex-col gap-1.5">
           @let dataNascita = admissionForm.paziente.dataNascita;
-          <label for="dataNascita">Data di Nascita *</label>
+          <label for="dataNascita" class="text-sm font-medium">Data di Nascita *</label>
           <p-datepicker
+            inputId="dataNascita"
             [formField]="dataNascita"
             [maxDate]="today"
             dateFormat="dd/mm/yy"
             placeholder="gg/mm/aaaa"
             [showIcon]="true"
+            [fluid]="true"
           />
-          @if (dataNascita().touched() && dataNascita().invalid()){
-            <small class="text-red-500 text-sx">
-              {{dataNascita().errors()[0]?.message}}
+          @if (dataNascita().touched() && dataNascita().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ dataNascita().errors()[0]?.message }}
             </small>
           }
         </div>
 
-        <!-- SEX -->
         <div class="flex flex-col gap-1.5">
-          <span class="text-sm font-medium">Sesso <span class="text-red-500">*</span></span>
-          <div class="flex gap-2">
+          <span class="text-sm font-medium">Sesso *</span>
+          <div class="flex items-center gap-1.5 h-full">
             <button
               pButton
+              type="button"
+              size="small"
+              class="flex-1 justify-center whitespace-nowrap"
               (click)="admissionForm.paziente.sex().value.set('M')"
               [severity]="admissionForm.paziente.sex().value() === 'M' ? 'primary' : 'secondary'"
             >
-              Maschio (M)
+              M
             </button>
             <button
               pButton
+              type="button"
+              size="small"
+              class="flex-1 justify-center whitespace-nowrap"
               (click)="admissionForm.paziente.sex().value.set('F')"
               [severity]="admissionForm.paziente.sex().value() === 'F' ? 'primary' : 'secondary'"
             >
-              Femmina (F)
+              F
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!--  SEZIONE 2: RESIDENZA  -->
-    <div class="p-6 rounded-2xl gb-surface-0 space-y-5">
-      <h3 class="text-base font-semibold flex items-center gap-2">
-        2. Residenza
-      </h3>
+    <!-- SEZIONE 2: RESIDENZA -->
+    <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 shadow-md ring-1 ring-surface-950/5 dark:ring-white/10 space-y-5">
+      <h3 class="text-base font-semibold">2. Residenza</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div class="flex flex-col gap-1.5">
           @let via = admissionForm.paziente.indirizzoVia;
-          <label for="via">Via / Piazza *</label>
+          <label for="via" class="text-sm font-medium">Via / Piazza</label>
           <input
             pInputText
             type="text"
@@ -160,16 +160,16 @@
             class="w-full"
             [formField]="via"
           />
-          @if (via().touched() && via().invalid()){
-            <small class="text-red-500 text-sx">
-              {{via().errors()[0]?.message}}
+          @if (via().touched() && via().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ via().errors()[0]?.message }}
             </small>
           }
         </div>
 
         <div class="flex flex-col gap-1.5">
           @let civico = admissionForm.paziente.indirizzoCivico;
-          <label for="civico">Civico *</label>
+          <label for="civico" class="text-sm font-medium">Civico</label>
           <input
             pInputText
             type="text"
@@ -178,16 +178,16 @@
             class="w-full"
             [formField]="civico"
           />
-          @if (civico().touched() && civico().invalid()){
-            <small class="text-red-500 text-sx">
-              {{civico().errors()[0]?.message}}
+          @if (civico().touched() && civico().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ civico().errors()[0]?.message }}
             </small>
           }
         </div>
 
         <div class="flex flex-col gap-1.5">
           @let comune = admissionForm.paziente.comune;
-          <label for="comune">Comune *</label>
+          <label for="comune" class="text-sm font-medium">Comune</label>
           <input
             pInputText
             type="text"
@@ -196,119 +196,123 @@
             class="w-full"
             [formField]="comune"
           />
-          @if (comune().touched() && comune().invalid()){
-            <small class="text-red-500 text-sx">
-              {{comune().errors()[0]?.message}}
+          @if (comune().touched() && comune().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ comune().errors()[0]?.message }}
             </small>
           }
         </div>
 
         <div class="flex flex-col gap-1.5">
           @let provincia = admissionForm.paziente.provincia;
-          <label for="provincia">Provincia *</label>
+          <label for="provincia" class="text-sm font-medium">Provincia</label>
           <input
             pInputText
             type="text"
             id="provincia"
-            placeholder="Roma"
-            class="w-full"
+            placeholder="RM"
+            class="w-full uppercase"
             [formField]="provincia"
           />
-          @if (provincia().touched() && provincia().invalid()){
-            <small class="text-red-500 text-sx">
-              {{provincia().errors()[0]?.message}}
+          @if (provincia().touched() && provincia().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ provincia().errors()[0]?.message }}
             </small>
           }
         </div>
       </div>
     </div>
 
-    <!--  SEZIONE 3: SANITARIA  -->
-    <div class="p-6 rounded-2xl gb-surface-0 space-y-5">
-      <h3 class="text-base font-semibold flex items-center gap-2">
-        3. Sanitaria
-      </h3>
+    <!-- SEZIONE 3: SANITARIA -->
+    <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 shadow-md ring-1 ring-surface-950/5 dark:ring-white/10 space-y-5">
+      <h3 class="text-base font-semibold">3. Sanitaria</h3>
 
-      <div class="flex flex-col gap-1.5">
-        @let arrivalMode = admissionForm.arrivalModeCode;
-        <label for="arrivalMode">Modalità di arrivo *</label>
-        <p-select
-          [options]="arrivalModes()"
-          optionLabel="description"
-          optionValue="code"
-          [formField]="arrivalMode"
-        />
-        @if (arrivalMode().touched() && arrivalMode().invalid()){
-          <small class="text-red-500 text-sx">
-            {{arrivalMode().errors()[0]?.message}}
-          </small>
-        }
-      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="flex flex-col gap-1.5">
+          @let arrivalMode = admissionForm.arrivalModeCode;
+          <label for="arrivalMode" class="text-sm font-medium">Modalità di arrivo *</label>
+          <p-select
+            inputId="arrivalMode"
+            [options]="arrivalModes()"
+            optionLabel="description"
+            optionValue="code"
+            placeholder="Seleziona modalità..."
+            [fluid]="true"
+            [formField]="arrivalMode"
+          />
+          @if (arrivalMode().touched() && arrivalMode().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ arrivalMode().errors()[0]?.message }}
+            </small>
+          }
+        </div>
 
-      <div class="flex flex-col gap-1.5">
-        @let patologia = admissionForm.pathologyCode;
-        <label for="arrivalMode">Patologia riscontrata *</label>
-        <p-select
-          [options]="pathologies()"
-          optionLabel="description"
-          optionValue="code"
-          [filter]="true"
-          filterBy="description"
-          [showClear]="true"
-          [formField]="patologia"
-        />
-        @if (patologia().touched() && patologia().invalid()){
-          <small class="text-red-500 text-sx">
-            {{patologia().errors()[0]?.message}}
-          </small>
-        }
-      </div>
+        <div class="flex flex-col gap-1.5">
+          @let patologia = admissionForm.pathologyCode;
+          <label for="patologia" class="text-sm font-medium">Patologia riscontrata *</label>
+          <p-select
+            inputId="patologia"
+            [options]="pathologies()"
+            optionLabel="description"
+            optionValue="code"
+            placeholder="Seleziona patologia..."
+            [filter]="true"
+            filterBy="description"
+            [showClear]="true"
+            [fluid]="true"
+            [formField]="patologia"
+          />
+          @if (patologia().touched() && patologia().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ patologia().errors()[0]?.message }}
+            </small>
+          }
+        </div>
 
-
-      <div class="flex flex-col gap-1.5">
-        @let codColore = admissionForm.triageColorCode;
-        <label for="arrivalMode">Codice colore *</label>
-        <p-select
-          [options]="triageColors()"
-          optionLabel="displayName"
-          optionValue="code"
-          [formField]="codColore"
-        >
-          <ng-template #item [sioRow]="triageColors()" let-color>
-            <div class="flex flex-row items-center gap-2">
-              <span [style.background-color]="color.hexValue" class="inline-block size-5 h-5 rounded-md"></span>
-              <span>
-                {{color.code}}
-              </span>
-            </div>
-          </ng-template>
-          <ng-template #selectedItem [sioRow]="triageColors()" let-color>
-            <div class="flex flex-row items-center gap-2">
-              <span [style.background-color]="color.hexValue" class="inline-block size-5 h-5 rounded-md"></span>
-              <span>
-                {{color.code}}
-              </span>
-            </div>
-          </ng-template>
-        </p-select>
-        @if (codColore().touched() && codColore().invalid()){
-          <small class="text-red-500 text-sx">
-            {{codColore().errors()[0]?.message}}
-          </small>
-        }
+        <div class="flex flex-col gap-1.5">
+          @let codColore = admissionForm.triageColorCode;
+          <label for="codiceColore" class="text-sm font-medium">Codice colore *</label>
+          <p-select
+            inputId="codiceColore"
+            [options]="triageColors()"
+            optionLabel="displayName"
+            optionValue="code"
+            placeholder="Seleziona codice..."
+            [fluid]="true"
+            [formField]="codColore"
+          >
+            <ng-template #item [sioRow]="triageColors()" let-color>
+              <div class="flex flex-row items-center gap-2">
+                <span [style.background-color]="color.hexValue" class="inline-block size-5 rounded-md"></span>
+                <span>{{ color.displayName }}</span>
+              </div>
+            </ng-template>
+            <ng-template #selectedItem [sioRow]="triageColors()" let-color>
+              <div class="flex flex-row items-center gap-2">
+                <span [style.background-color]="color.hexValue" class="inline-block size-5 rounded-md"></span>
+                <span>{{ color.displayName }}</span>
+              </div>
+            </ng-template>
+          </p-select>
+          @if (codColore().touched() && codColore().invalid()) {
+            <small class="text-red-500 text-xs">
+              {{ codColore().errors()[0]?.message }}
+            </small>
+          }
+        </div>
       </div>
 
       <div class="flex flex-col gap-1.5">
         @let noteTriage = admissionForm.noteTriage;
-        <label for="noteTriage" class="text-sm font-medium">Note Triage *</label>
+        <label for="noteTriage" class="text-sm font-medium">Note Triage</label>
         <textarea
           pTextarea
           id="noteTriage"
           rows="3"
+          class="w-full"
           [formField]="noteTriage"
         ></textarea>
       </div>
-
     </div>
 
     <div class="flex items-center justify-end gap-3">
@@ -316,13 +320,10 @@
         pButton
         type="submit"
         severity="primary"
-        [loading]="admissionForm().submitting()"
         [disabled]="admissionForm().invalid() || admissionForm().submitting()"
       >
         Conferma Accettazione
       </button>
     </div>
-
   </form>
-
 </section>

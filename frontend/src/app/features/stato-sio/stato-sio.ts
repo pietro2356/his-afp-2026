@@ -1,18 +1,17 @@
 import { Component, computed, inject } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { ButtonDirective } from 'primeng/button';
+import { ProgressBar } from 'primeng/progressbar';
+import { Tag } from 'primeng/tag';
+import { PIcon } from '@primeicons/angular';
 import { StatoServiziSio } from './stato-servizi-sio/stato-servizi-sio';
-import { DatePipe, DecimalPipe, JsonPipe } from '@angular/common';
-import { Button } from '@openng/optimus-ui/button';
-import { Card } from '@openng/optimus-ui/card';
-import { Tag } from '@openng/optimus-ui/tag';
 import { IStatoSio } from './stato-servizi-sio/stato-servizi-sio.models';
-import { ProgressBar } from '@openng/optimus-ui/progressbar';
-
 
 @Component({
-  imports: [DatePipe, Button, Card, Tag, DecimalPipe, ProgressBar],
   selector: 'sio-stato-servizi-sio',
-  styleUrl: './stato-sio.css',
+  imports: [DatePipe, DecimalPipe, Tag, ProgressBar, PIcon, ButtonDirective],
   templateUrl: './stato-sio.html',
+  styleUrl: './stato-sio.css',
 })
 export class StatoSio {
   readonly statoSioSrv = inject(StatoServiziSio);
@@ -22,6 +21,21 @@ export class StatoSio {
   protected readonly statoDb = computed(() => this.statoSioSrv.statoSio().components.db);
 
   protected readonly statoDisco = computed(() => this.statoSioSrv.statoSio().components.diskSpace);
+
+  protected readonly calcDiskSpace = computed(() => {
+    const dettagliDisco = this.statoDisco().details;
+    if (!dettagliDisco || dettagliDisco.total <= 0) {
+      return { gbFree: 0, gbTot: 0, gbOccupied: 0, gbUsedPercent: 0 };
+    }
+
+    const gbFactor = 1024 ** 3;
+    const gbTot = dettagliDisco.total / gbFactor;
+    const gbFree = dettagliDisco.free / gbFactor;
+    const gbOccupied = gbTot - gbFree;
+    const gbUsedPercent = Math.round((gbOccupied / gbTot) * 100);
+
+    return { gbFree, gbTot, gbOccupied, gbUsedPercent };
+  });
 
   protected getSeverity(status: IStatoSio) {
     switch (status) {
@@ -36,18 +50,4 @@ export class StatoSio {
         return 'secondary';
     }
   }
-
-  protected readonly calcDiskSpace = computed(() => {
-    const dettagliDisco = this.statoDisco().details;
-    if (!dettagliDisco || dettagliDisco.total <= 0) return { gbFree: 0, gbTot: 0, gbUsed: 0 };
-
-    const gbFactor = 1024 ** 3;
-    const gbTot = dettagliDisco.total / gbFactor;
-    const gbFree = dettagliDisco.free / gbFactor;
-    const gbUsed = Math.round(
-      ((dettagliDisco.total - dettagliDisco.free) / dettagliDisco.total) * 100,
-    );
-
-    return { gbFree, gbTot, gbUsed };
-  });
 }

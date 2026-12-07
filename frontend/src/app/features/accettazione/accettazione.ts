@@ -1,51 +1,43 @@
 import { Component, inject, signal } from '@angular/core';
-
-import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  AdmissionControllerService,
-  AdmissionRequestDTO,
-  ArrivalModeDTO,
-  GestioneRisorseSIOService,
-  PathologyDTO,
-  PatientControllerService,
-  TriageColorDTO,
-} from '../../core/api';
-import {
-  FieldState,
-  form, FormField, FormRoot,
+  form,
+  FormField,
+  FormRoot,
   maxLength,
   minLength,
   pattern,
   required,
 } from '@angular/forms/signals';
 import { catchError, finalize, map, of } from 'rxjs';
-import { Admissions } from '../../core/admissions/admissions';
-import { Toast } from '@openng/optimus-ui/toast';
-import { Tag } from 'primeng/tag';
-import { InputTextModule } from 'primeng/inputtext';
-import { MessageService } from '@openng/optimus-ui/api';
-import { MessageModule } from 'primeng/message';
+import { MessageService } from 'primeng/api';
+import { ButtonDirective } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { PathologiesDTO } from '../../core/api/model/pathologiesDTO';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
 import { Select } from 'primeng/select';
-import { Row } from '../../core/directives/row';
+import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
+import {
+  AdmissionRequestDTO,
+  ArrivalModeDTO,
+  GestioneRisorseSIOService,
+  PathologyDTO,
+  PatientControllerService,
+  TriageColorDTO,
+} from '@core/api';
+import { Admissions } from '@core/admissions/admissions';
+import { Row } from '@core/directives/row';
 
 type DeepRequired<T> = {
   [K in keyof T]-?: T[K] extends object ? DeepRequired<T[K]> : T[K];
 };
 
-// type AdmissionFormModel = Omit<DeepRequired<AdmissionRequestDTO>, 'paziente'> & {
-//   paziente: Omit<DeepRequired<AdmissionRequestDTO>['paziente'], 'dataNascita'> & {
-//     dataNascita: Date | null;
-//   };
-// };
-
 type AdmissionFormModel = Omit<DeepRequired<AdmissionRequestDTO>, 'paziente'> & {
   paziente: Omit<DeepRequired<AdmissionRequestDTO>['paziente'], 'dataNascita'> & {
     dataNascita: Date | null;
-  }
+  };
 };
 
 function createInitialAdmission(): AdmissionFormModel {
@@ -69,30 +61,28 @@ function createInitialAdmission(): AdmissionFormModel {
 }
 
 @Component({
+  selector: 'sio-accettazione',
   imports: [
     ButtonDirective,
-    Toast,
     FormRoot,
+    FormField,
     Tag,
     InputTextModule,
-    FormField,
-    ButtonDirective,
     MessageModule,
     DatePicker,
     Select,
     Row,
     Textarea,
   ],
-  selector: 'sio-accettazione',
-  styleUrl: './accettazione.css',
   templateUrl: './accettazione.html',
-  providers: [MessageService],
+  styleUrl: './accettazione.css',
 })
 export class Accettazione {
   readonly #admService = inject(Admissions);
-  readonly #admController = inject(AdmissionControllerService);
   readonly #patientController = inject(PatientControllerService);
   readonly #risorseService = inject(GestioneRisorseSIOService);
+  readonly #msgService = inject(MessageService);
+  readonly #router = inject(Router);
 
   protected readonly today = new Date();
 
@@ -104,9 +94,7 @@ export class Accettazione {
       map((res) => res.data ?? []),
       catchError(() => of([] as TriageColorDTO[])),
     ),
-    {
-      initialValue: [],
-    },
+    { initialValue: [] },
   );
 
   protected readonly pathologies = toSignal(
@@ -114,9 +102,7 @@ export class Accettazione {
       map((res) => res.data ?? []),
       catchError(() => of([] as PathologyDTO[])),
     ),
-    {
-      initialValue: [],
-    },
+    { initialValue: [] },
   );
 
   protected readonly arrivalModes = toSignal(
@@ -124,9 +110,7 @@ export class Accettazione {
       map((res) => res.data ?? []),
       catchError(() => of([] as ArrivalModeDTO[])),
     ),
-    {
-      initialValue: [],
-    },
+    { initialValue: [] },
   );
 
   protected readonly admissionModel = signal<AdmissionFormModel>(createInitialAdmission());
@@ -154,7 +138,7 @@ export class Accettazione {
       maxLength(schemaPath.paziente.codiceFiscale, 16, {
         message: 'Il campo Codice Fiscale deve essere di 16 caratteri',
       });
-      pattern(schemaPath.paziente.codiceFiscale, /^[A-Z0-9]{16}$/, {
+      pattern(schemaPath.paziente.codiceFiscale, /^[A-Za-z0-9]{16}$/, {
         message: 'Il campo codice fiscale non è valido',
       });
 
@@ -172,7 +156,6 @@ export class Accettazione {
         message: 'Il campo Data di Nascita è obbligatorio',
       });
       required(schemaPath.paziente.sex, {
-        // when: ({ state }) => state.touched(),
         message: 'Il campo Sesso è obbligatorio',
       });
 
@@ -196,7 +179,6 @@ export class Accettazione {
       submission: {
         action: async (field) => {
           const raw = field().value();
-
           if (!raw.paziente.dataNascita) return;
 
           const adm: AdmissionRequestDTO = {
@@ -204,19 +186,28 @@ export class Accettazione {
               codiceFiscale: raw.paziente.codiceFiscale.toUpperCase().trim(),
               nome: raw.paziente.nome.trim(),
               cognome: raw.paziente.cognome.trim(),
-              dataNascita: this.#formatDateToIso(raw.paziente.dataNascita) ?? null,
+              dataNascita: this.#formatDateToIso(raw.paziente.dataNascita),
               sex: raw.paziente.sex,
               indirizzoVia: raw.paziente.indirizzoVia.trim() || undefined,
               indirizzoCivico: raw.paziente.indirizzoCivico.trim() || undefined,
               comune: raw.paziente.comune.trim() || undefined,
-              provincia: raw.paziente.provincia.trim() || undefined,
+              provincia: raw.paziente.provincia.toUpperCase().trim() || undefined,
             },
             arrivalModeCode: raw.arrivalModeCode,
             noteTriage: raw.noteTriage.trim() || undefined,
             pathologyCode: raw.pathologyCode,
             triageColorCode: raw.triageColorCode,
           };
-          await this.#admController.accettaPaziente(adm);
+
+          const created = await this.#admService.accettaPaziente(adm);
+
+          this.#msgService.add({
+            severity: 'success',
+            summary: 'Accettazione Completata',
+            detail: `Assegnato braccialetto ${created?.braccialetto ?? ''}`,
+          });
+
+          await this.#router.navigate(['/lista-pz']);
         },
       },
     },
@@ -224,7 +215,7 @@ export class Accettazione {
 
   protected cercaPazientePerCF(): void {
     const cf = this.admissionForm.paziente.codiceFiscale().value().trim().toUpperCase();
-    if (this.admissionForm.paziente.codiceFiscale().invalid()) {
+    if (cf.length !== 16 || this.admissionForm.paziente.codiceFiscale().invalid()) {
       this.admissionForm.paziente.codiceFiscale().markAsTouched();
       return;
     }
@@ -249,8 +240,8 @@ export class Accettazione {
               sex: data.sex ?? 'M',
               indirizzoVia: data.indirizzoVia ?? '',
               indirizzoCivico: data.indirizzoCivico ?? '',
+              comune: data.comune ?? '',
               provincia: data.provincia ?? '',
-              comune: data.cognome ?? '',
             },
           }));
 
@@ -258,10 +249,6 @@ export class Accettazione {
         },
         error: () => this.statoFormPaziente.set('NEW'),
       });
-  }
-
-  protected checkIfFormFieldIsInvalid(ff: FieldState<string, string>) {
-    return ff.touched() && ff.invalid();
   }
 
   #formatDateToIso(date: Date): string {

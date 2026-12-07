@@ -1,12 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
-import { Divider } from '@openng/optimus-ui/divider';
-import { ToggleTheme } from '../toggle-theme/toggle-theme';
+import { Divider } from 'primeng/divider';
+import { ToggleTheme } from '@ui/toggle-theme/toggle-theme';
 import { NgOptimizedImage } from '@angular/common';
-import { Resources } from '../../core/resources/resources';
-import { PathologiesDropdown } from '../resources/pathologies-dropdown/pathologies-dropdown';
+import { Resources } from '@core/resources/resources';
 
 @Component({
-  imports: [Divider, ToggleTheme, NgOptimizedImage, PathologiesDropdown],
+  imports: [Divider, ToggleTheme, NgOptimizedImage],
   selector: 'sio-header',
   styleUrl: './header.css',
   templateUrl: './header.html',
