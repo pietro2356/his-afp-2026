@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { Tag } from '@openng/optimus-ui/tag';
+import { Tooltip } from 'primeng/tooltip';
 
 interface INavItem{
   label: string;
