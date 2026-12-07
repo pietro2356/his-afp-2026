@@ -1,104 +1,100 @@
-<section>
-  <div class="flex items-center gap-3">
-    @if (statoSioSrv.lastChecked(); as lastDate){
-      <span class="text-xs text-surface-500">
-        Ultimo controllo: {{lastDate | date: 'HH:mm:ss'}}
-      </span>
-    }
-    <p-button
-      label="Aggiorna"
-      icon="pi pi-refresh"
-      [loading]="statoSioSrv.loading()"
-      (onClick)="statoSioSrv.fetchStatoSio()"
-    />
+<section class="max-w-4xl mx-auto space-y-6 pb-8">
+  <!-- INTESTAZIONE E AGGIORNAMENTO -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold">Stato Servizi SIO</h2>
+      @if (statoSioSrv.lastChecked(); as lastDate) {
+        <p class="text-xs text-surface-500 mt-1">
+          Ultimo controllo: {{ lastDate | date: 'HH:mm:ss' }}
+        </p>
+      }
+    </div>
+
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      [disabled]="statoSioSrv.loading()"
+      (click)="statoSioSrv.fetchStatoSio()"
+    >
+      <svg pIcon="refresh" [class.animate-spin]="statoSioSrv.loading()"></svg>
+      <span>Aggiorna</span>
+    </button>
   </div>
 
-  <div class="grid grid-cols-1 gap-6">
-    <p-card>
-      <ng-template #header>
-          <div class="flex items-center justify-between px-5 pt-5">
-            <div class="flex items-center gap-2 font-semibold text-lg">
-              <span>Backend SIO</span>
-              <p-tag [value]="statoGenerale()" [severity]="getSeverity(statoGenerale())"/>
-            </div>
-          </div>
-      </ng-template>
+  <!-- CARD 1: BACKEND SIO -->
+  <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 shadow-md ring-1 ring-surface-950/5 dark:ring-white/10 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-semibold">1. Backend SIO</h3>
+      <p-tag [value]="statoGenerale()" [severity]="getSeverity(statoGenerale())" />
+    </div>
 
+    <div class="space-y-2 text-sm">
+      <p class="flex justify-between">
+        <span class="text-surface-500">Endpoint Actuator</span>
+        <span class="font-mono text-xs">/actuator/health</span>
+      </p>
+      <p class="flex justify-between">
+        <span class="text-surface-500">Ping Backend</span>
+        <span class="font-semibold">{{ statoSioSrv.statoSio().components.ping.status }}</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- CARD 2: DATABASE -->
+  <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 shadow-md ring-1 ring-surface-950/5 dark:ring-white/10 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-semibold">2. Database</h3>
+      <p-tag [value]="statoDb().status" [severity]="getSeverity(statoDb().status)" />
+    </div>
+
+    @if (statoDb().status === 'UP') {
       <div class="space-y-2 text-sm">
         <p class="flex justify-between">
-          <span>Endpoint Actuator</span>
-          <span class="font-mono text-xs">/actuator/health</span>
+          <span class="text-surface-500">Motore DB</span>
+          <span class="font-mono text-xs">{{ statoDb().details.database }}</span>
         </p>
         <p class="flex justify-between">
-          <span>Ping Backend</span>
-          <span class="font-semibold">{{statoSioSrv.statoSio().components.ping.status}}</span>
+          <span class="text-surface-500">Query di verifica</span>
+          <span class="font-semibold">{{ statoDb().details.validationQuery }}</span>
         </p>
       </div>
-    </p-card>
-  </div>
-
-<!--  DATABASE-->
-  <div class="grid grid-cols-1 gap-6">
-    <p-card>
-      <ng-template #header>
-        <div class="flex items-center justify-between px-5 pt-5">
-          <div class="flex items-center gap-2 font-semibold text-lg">
-            <span>Database</span>
-            <p-tag [value]="statoDb().status" [severity]="getSeverity(statoDb().status)"/>
-          </div>
-        </div>
-      </ng-template>
-
-      @if (statoDb().status === 'UP'){
-        <div class="space-y-2 text-sm">
-          <p class="flex justify-between">
-            <span>Motore DB</span>
-            <span class="font-mono text-xs">{{statoDb().details.database}}</span>
-          </p>
-          <p class="flex justify-between">
-            <span>Query di verifica</span>
-            <span class="font-semibold">{{statoDb().details.validationQuery}}</span>
-          </p>
-        </div>
-      } @else {
-        <div class="space-y-2 text-sm">
-          <p class="flex justify-between">
-            <span>Errore: </span>
-            <span class="font-mono text-xs">{{statoDb().details.error}}</span>
-          </p>
-        </div>
-      }
-    </p-card>
-  </div>
-
-<!--  DISCO-->
-  <div class="grid grid-cols-1 gap-6">
-    <p-card>
-      <ng-template #header>
-        <div class="flex items-center justify-between px-5 pt-5">
-          <div class="flex items-center gap-2 font-semibold text-lg">
-            <span>Storage</span>
-            <p-tag [value]="statoDisco().status" [severity]="getSeverity(statoDisco().status)"/>
-          </div>
-        </div>
-      </ng-template>
-
-      <div class="space-y-1 text-sm">
-        @if (calcDiskSpace().gbTot > 0){
-          <div class="flex justify-between">
-            <span>Spazio libero</span>
-            <span class="font-semibold">
-              {{calcDiskSpace().gbFree | number: '1.1-2'}} GB /
-              {{calcDiskSpace().gbTot | number: '1.1-2'}} GB
-            </span>
-            <span>
-              <p-progress-bar [value]="calcDiskSpace().gbUsed"/>
-            </span>
-          </div>
-        } @else {
-          <p class="italic">Dati sul disco non disponibili</p>
-        }
+    } @else {
+      <div class="space-y-2 text-sm">
+        <p class="flex justify-between gap-4">
+          <span class="text-surface-500 shrink-0">Errore</span>
+          <span class="font-mono text-xs text-red-500 text-right">
+            {{ statoDb().details.error }}
+          </span>
+        </p>
       </div>
-    </p-card>
+    }
+  </div>
+
+  <!-- CARD 3: STORAGE -->
+  <div class="p-6 rounded-2xl bg-surface-0 dark:bg-surface-900 shadow-md ring-1 ring-surface-950/5 dark:ring-white/10 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-semibold">3. Storage Server</h3>
+      <p-tag [value]="statoDisco().status" [severity]="getSeverity(statoDisco().status)" />
+    </div>
+
+    @if (calcDiskSpace().gbTot > 0) {
+      <div class="space-y-3 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-surface-500">Spazio occupato</span>
+          <span class="font-semibold">
+            {{ calcDiskSpace().gbOccupied | number: '1.1-2' }} GB /
+            {{ calcDiskSpace().gbTot | number: '1.1-2' }} GB
+            <span class="text-xs font-normal text-surface-500">
+              ({{ calcDiskSpace().gbFree | number: '1.1-2' }} GB liberi)
+            </span>
+          </span>
+        </div>
+
+        <p-progress-bar [value]="calcDiskSpace().gbUsedPercent" />
+      </div>
+    } @else {
+      <p class="text-sm italic text-surface-500">Dati sul disco non disponibili</p>
+    }
   </div>
 </section>
