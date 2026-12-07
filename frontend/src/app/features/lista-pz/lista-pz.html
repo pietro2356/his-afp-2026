@@ -95,10 +95,16 @@
             </span>
             @if (adm.noteTriage){
               <i
-                class="pi pi-info-circle text-primary cursor-pointer"
+                class="text-primary cursor-pointer"
                 [pTooltip]="adm.noteTriage"
                 tooltipPosition="top"
-              ></i>
+              ><svg pIcon="info-circle" [size]="16"></svg></i>
+            }@else{
+              <i
+                class="text-primary cursor-pointer"
+                pTooltip="No note"
+                tooltipPosition="top"
+              ><svg pIcon="info-circle" color="orange"></svg></i>
             }
           </div>
         </td>
