@@ -107,7 +107,7 @@
             dateFormat="dd/mm/yy"
             placeholder="gg/mm/aaaa"
             [showIcon]="true"
-            fluid
+            [fluid]="true"
           />
           @if (dataNascita().touched() && dataNascita().invalid()) {
             <small class="text-red-500 text-xs">
@@ -237,7 +237,7 @@
             optionLabel="description"
             optionValue="code"
             placeholder="Seleziona modalità..."
-            fluid
+            [fluid]="true"
             [formField]="arrivalMode"
           />
           @if (arrivalMode().touched() && arrivalMode().invalid()) {
@@ -259,7 +259,7 @@
             [filter]="true"
             filterBy="description"
             [showClear]="true"
-            fluid
+            [fluid]="true"
             [formField]="patologia"
           />
           @if (patologia().touched() && patologia().invalid()) {
@@ -278,7 +278,7 @@
             optionLabel="displayName"
             optionValue="code"
             placeholder="Seleziona codice..."
-            fluid
+            [fluid]="true"
             [formField]="codColore"
           >
             <ng-template #item [sioRow]="triageColors()" let-color>

@@ -29,7 +29,6 @@ import {
 } from '../../core/api';
 import { Admissions } from '../../core/admissions/admissions';
 import { Row } from '../../core/directives/row';
-import { Toast } from 'primeng/toast';
 
 type DeepRequired<T> = {
   [K in keyof T]-?: T[K] extends object ? DeepRequired<T[K]> : T[K];
