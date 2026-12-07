@@ -5,31 +5,30 @@
   <!-- IMG CONTAINER -->
   <div>
     <img
-      class="w-40"
+      class="w-40 h-auto"
       alt="logo azienda sanitaria"
-      ngSrc="logo-asuit.svg" height="16" width="16">
+      ngSrc="logo-asuit.svg"
+      width="300"
+      height="116"
+      priority
+    />
   </div>
 
   <!-- DIVIDER -->
-  <!--  <div></div>-->
-  <p-divider layout="vertical"/>
+  <p-divider layout="vertical" />
 
   <!-- STRUTTURA + REPARTO -->
   <div>
-    <!--  REPARTO  -->
-    <h1 class="text-4xl font-bold">{{reparto()}}</h1>
-    <!--  STRUTTURA  -->
+    <!-- REPARTO -->
+    <h1 class="text-4xl font-bold">{{ reparto() }}</h1>
+    <!-- STRUTTURA -->
     <p>
-      {{struttura()}}
+      {{ struttura() }}
     </p>
-  </div>
-  <div>
-    <sio-pathologies-dropdown [selectedPathology]="patho" />
-    {{patho() || 'NOPE'}}
   </div>
 
   <!-- AZIONI -->
   <div class="ml-auto mr-4">
-    <sio-toggle-theme/>
+    <sio-toggle-theme />
   </div>
 </header>

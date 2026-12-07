@@ -13,8 +13,11 @@
         tooltipPosition="right"
         [showDelay]="500"
       >
-        <i [class]="item.icon" style="font-size: 1.3rem"></i>
+        <svg [pIcon]="item.icon" [size]="28"></svg>
       </a>
+      @if (navItems().indexOf(item) !== navItems().length-1) {
+        <p-divider/>
+      }
     }
   </nav>
 </aside>

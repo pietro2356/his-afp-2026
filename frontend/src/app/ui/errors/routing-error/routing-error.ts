@@ -1,9 +1,9 @@
 import { Component, inject, input } from '@angular/core';
-import { Button } from '@openng/optimus-ui/button';
 import { Router } from '@angular/router';
+import { ButtonDirective } from 'primeng/button';
 
 @Component({
-  imports: [Button],
+  imports: [ButtonDirective],
   selector: 'sio-routing-error',
   styleUrl: './routing-error.css',
   templateUrl: './routing-error.html',
@@ -13,7 +13,7 @@ export class RoutingError {
 
   readonly #router = inject(Router);
 
-  protected redirectToListaPz(){
-    this.#router.navigate(['/lista-pz'])
+  protected redirectToListaPz() {
+    this.#router.navigate(['/lista-pz']);
   }
 }

@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Tooltip } from 'primeng/tooltip';
+import { PIcon } from '@primeicons/angular';
+import { Divider } from 'primeng/divider';
 
 interface INavItem{
   label: string;
@@ -10,7 +12,7 @@ interface INavItem{
 type TAmbiente = 'S' | 'T' | 'P';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, Tooltip],
+  imports: [RouterLink, RouterLinkActive, Tooltip, PIcon, Divider],
   selector: 'sio-sidebar',
   styleUrl: './sidebar.css',
   templateUrl: './sidebar.html',
@@ -19,17 +21,17 @@ export class Sidebar {
   readonly navItems = signal<INavItem[]>([
     {
       label: 'Lista pazienti',
-      icon: 'pi pi-user',
+      icon: 'user',
       route: '/lista-pz',
     },
     {
       label: 'Accettazione',
-      icon: 'pi pi-user-plus',
+      icon: 'user-plus',
       route: '/accettazione',
     },
     {
       label: 'Stato SIO',
-      icon: 'pi pi-server',
+      icon: 'server',
       route: '/stato-servizi-sio',
     },
   ]);
