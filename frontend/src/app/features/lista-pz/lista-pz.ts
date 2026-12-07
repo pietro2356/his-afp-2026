@@ -1,24 +1,34 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Resources } from '../../core/resources/resources';
 import { Admissions } from '../../core/admissions/admissions';
-import { TableModule } from '@openng/optimus-ui/table';
+import { TableModule } from 'primeng/table';
 import { Row } from '../../core/directives/row';
 import { DatePipe } from '@angular/common';
-import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { Tag } from '@openng/optimus-ui/tag';
-import { defaultUrlMatcher } from '@angular/router';
+import { Tooltip } from 'primeng/tooltip';
+import { Tag } from 'primeng/tag';
 import { AdmissionResponseDTO, GestioneRisorseSIOService, TriageColorDTO } from '../../core/api';
 import StatoEnum = AdmissionResponseDTO.StatoEnum;
-import { Button } from '@openng/optimus-ui/button';
-import { MessageService } from '@openng/optimus-ui/api';
-import { Toast } from '@openng/optimus-ui/toast';
-import { InputText } from '@openng/optimus-ui/inputtext';
+import { MessageService } from 'primeng/api';
+import { Toast } from 'primeng/toast';
+import { InputText } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
+import { ButtonDirective } from 'primeng/button';
+import { PIcon } from '@primeicons/angular';
 
 @Component({
-  imports: [TableModule, Row, DatePipe, Tooltip, Tag, Button, Toast, InputText, FormsModule],
+  imports: [
+    TableModule,
+    Row,
+    DatePipe,
+    Tooltip,
+    Tag,
+    Toast,
+    InputText,
+    FormsModule,
+    ButtonDirective,
+    PIcon,
+  ],
   selector: 'sio-lista-pz',
   styleUrl: './lista-pz.css',
   templateUrl: './lista-pz.html',
@@ -32,18 +42,17 @@ export class ListaPz {
   protected readonly selectedColorCode = signal<string>('ALL');
 
   protected readonly triageColors = toSignal(
-    this.#risorseService.getAllTriageColors()
-      .pipe(
-        map((res) => res.data ?? []),
-        catchError(() => of([] as TriageColorDTO[]))
-      ),
+    this.#risorseService.getAllTriageColors().pipe(
+      map((res) => res.data ?? []),
+      catchError(() => of([] as TriageColorDTO[])),
+    ),
     {
       initialValue: [],
-    }
+    },
   );
 
   protected readonly triageColorBtn = computed(() => {
-    const tc= this.triageColors();
+    const tc = this.triageColors();
     tc.push({
       code: 'ALL',
       displayName: 'Tutto',
@@ -52,7 +61,7 @@ export class ListaPz {
     });
 
     return tc;
-  })
+  });
 
   protected readonly filteredAdmissions = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -138,9 +147,9 @@ export class ListaPz {
   protected readonly StatoEnum = StatoEnum;
 
   protected selectColorCodeFilter(code: string) {
-    if (code === this.selectedColorCode()){
+    if (code === this.selectedColorCode()) {
       this.selectedColorCode.set('ALL');
-    }else {
+    } else {
       this.selectedColorCode.set(code);
     }
   }

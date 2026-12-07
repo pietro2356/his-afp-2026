@@ -1,7 +1,6 @@
 import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withErrorBoundaries } from '@angular/router';
 import { routes } from './app.routes';
-import { provideOptimus } from '@openng/optimus-ui/config';
 import Aura from '@primeuix/themes/aura';
 import { provideApi } from './core/api';
 import { environment } from '../environments/environment';

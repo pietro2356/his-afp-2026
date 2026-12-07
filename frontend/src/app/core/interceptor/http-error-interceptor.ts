@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 import { inject } from '@angular/core';
-import { MessageService } from '@openng/optimus-ui/api';
+import { MessageService } from 'primeng/api';
 import { ApiResponseVoid } from '../api';
 
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {

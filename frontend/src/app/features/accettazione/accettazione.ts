@@ -69,7 +69,6 @@ function createInitialAdmission(): AdmissionFormModel {
     FormField,
     Tag,
     InputTextModule,
-    Toast,
     MessageModule,
     DatePicker,
     Select,
