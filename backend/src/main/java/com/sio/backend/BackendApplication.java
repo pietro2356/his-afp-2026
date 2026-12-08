@@ -1,7 +1,9 @@
 package com.sio.backend;
 
+import com.sio.backend.auth.SecurityProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 /**
  * Classe principale ed entry-point dell'applicazione Spring Boot per il sistema SIO[cite: 10].
@@ -9,6 +11,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * la scansione dei componenti e la configurazione della proprietà di Spring Boot.
  */
 @SpringBootApplication
+@EnableConfigurationProperties(SecurityProperties.class)
 public class BackendApplication {
 
     /**

@@ -4,6 +4,20 @@ spring:
   profiles:
     active:
       - dev
+  config:
+    import: optional:file:.env[.properties]
+
+sio:
+  security:
+    jwt:
+      # Chiave dev Base64 (256-bit) - in produzione usare variabile d'ambiente JWT_SECRET
+      secret-key: ${JWT_SECRET:69c5b5045094048a75013cb055ed20eb9f48ea86be2648cf3c1dbdd8f1f23659}
+      access-token-expiration-ms: 900000      # 15 minuti
+      refresh-token-expiration-ms: 28800000   # 8 ore (turno ospedaliero)
+    cookie:
+      name: sio_refresh
+      secure: ${COOKIE_SECURE:false}
+      same-site: Strict
 
 # Configurazione porta del backend
 server:
