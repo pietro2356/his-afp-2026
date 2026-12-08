@@ -106,6 +106,22 @@ CREATE TABLE IF NOT EXISTS admissions
 );
 CREATE INDEX IF NOT EXISTS idx_admissions_braccialetto ON admissions (braccialetto);
 
+
+-- 5. Tabella Refresh Tokens (Rotation & Reuse Detection)
+CREATE TABLE IF NOT EXISTS refresh_tokens
+(
+    id          SERIAL PRIMARY KEY,
+    token       VARCHAR(128) UNIQUE NOT NULL,
+    family_id   UUID                NOT NULL,
+    user_id     INTEGER             NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at  TIMESTAMP           NOT NULL,
+    revoked     BOOLEAN             NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMP                    DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token ON refresh_tokens (token);
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family ON refresh_tokens (family_id);
+
 -- --- SEEDING ---
 
 -- Colori
