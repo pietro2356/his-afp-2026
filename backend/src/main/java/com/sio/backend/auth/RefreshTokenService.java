@@ -1,6 +1,5 @@
 package com.sio.backend.auth;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
@@ -10,21 +9,21 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Service
-public class RefreshTokenService{
+public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final long refreshTokenExpirationMs;
 
     public RefreshTokenService(
             RefreshTokenRepository refreshTokenRepository,
-            @Value("${sio.security.jwt.refresh-token-expiration-ms}") long refreshTokenExpirationMs
-    ){
+            SecurityProperties securityProperties
+    ) {
         this.refreshTokenRepository = refreshTokenRepository;
-        this.refreshTokenExpirationMs = refreshTokenExpirationMs;
+        this.refreshTokenExpirationMs = securityProperties.jwt().refreshTokenExpirationMs();
     }
 
     @Transactional
-    public RefreshToken createInitialToken(User user){
+    public RefreshToken createInitialToken(User user) {
         String tokenValue = UUID.randomUUID().toString();
         UUID familyId = UUID.randomUUID();
         Instant expiresAt = Instant.now().plusMillis(refreshTokenExpirationMs);
@@ -33,7 +32,7 @@ public class RefreshTokenService{
     }
 
     @Transactional
-    public RefreshToken rotateToken(String rawToken){
+    public RefreshToken rotateToken(String rawToken) {
         RefreshToken existing = refreshTokenRepository.findByTokenWithUser(rawToken)
                 .orElseThrow(() -> new BadCredentialsException("Refresh token non valido"));
 
@@ -65,13 +64,13 @@ public class RefreshTokenService{
     }
 
     @Transactional
-    public void revokeToken(String rawToken){
+    public void revokeToken(String rawToken) {
         if (rawToken == null || rawToken.isBlank()) return;
         refreshTokenRepository.findByTokenWithUser(rawToken)
                 .ifPresent(rt -> refreshTokenRepository.revokeAllByFamilyId(rt.getFamilyId()));
     }
 
-    public long getRefreshTokenMaxAgeSeconds(){
+    public long getRefreshTokenMaxAgeSeconds() {
         return refreshTokenExpirationMs / 1000;
     }
 }
