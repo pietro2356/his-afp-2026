@@ -18,6 +18,10 @@ sio:
       name: sio_refresh
       secure: ${COOKIE_SECURE:false}
       same-site: Strict
+    cors:
+      allowed-origins:
+        - ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
 
 # Configurazione porta del backend
 server:
@@ -35,11 +39,3 @@ management:
   endpoint:
     health:
       show-details: always
-
-  endpoints:
-    web:
-      cors:
-        allowed-origins:
-          - http://localhost:4200
-        allowed-methods:
-          - GET

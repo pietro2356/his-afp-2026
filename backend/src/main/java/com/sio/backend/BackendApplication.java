@@ -3,6 +3,7 @@ package com.sio.backend;
 import com.sio.backend.auth.SecurityProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 /**
@@ -11,6 +12,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
  * la scansione dei componenti e la configurazione della proprietà di Spring Boot.
  */
 @SpringBootApplication
+@ConfigurationPropertiesScan
 @EnableConfigurationProperties(SecurityProperties.class)
 public class BackendApplication {
 

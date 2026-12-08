@@ -1,13 +1,13 @@
 package com.sio.backend.patients;
 
 import com.sio.backend.generics.ApiResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/patients")
 class PatientController {
 
@@ -18,6 +18,7 @@ class PatientController {
     }
 
     @GetMapping("/{cf}")
+    @PreAuthorize("hasAnyRole('DOC', 'INF', 'AMM')")
     public ApiResponse<PatientDTO> getPatientByCF(@PathVariable String cf){
         return ApiResponse.success(service.getPatientByCodiceFiscale(cf));
     }
