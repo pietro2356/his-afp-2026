@@ -3,6 +3,7 @@ package com.sio.backend.auth;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
@@ -22,7 +23,7 @@ public class RefreshToken {
     @NotNull
     @ColumnDefault("false")
     @Column(name = "revoked", nullable = false)
-    private Boolean revoked;
+    private boolean revoked;
 
     @NotNull
     @Column(name = "expires_at", nullable = false)
@@ -47,4 +48,17 @@ public class RefreshToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
+
+    public RefreshToken(){}
+
+    public RefreshToken(String token, UUID familyId, User user, Instant expiresAt){
+        this.token = token;
+        this.familyId = familyId;
+        this.user = user;
+        this.expiresAt = expiresAt;
+    }
+
+    public boolean isExpired(){
+        return Instant.now().isAfter(expiresAt);
+    }
 }

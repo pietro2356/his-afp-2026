@@ -24,7 +24,7 @@ public class User implements UserDetails {
     @NotNull
     @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)
-    private Boolean isActive;
+    private boolean isActive;
 
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at")
