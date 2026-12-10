@@ -6,7 +6,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.transaction.TransactionSystemException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -163,6 +166,43 @@ public class GlobalExceptionHandler {
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value()
+        );
+    }
+
+    /**
+     * AtuhenticationException
+     * AccessDeniedEx
+     * HttpRequestMethodNotSupported
+     */
+
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ApiResponse<Void> handleAuthenticationException(AuthenticationException ex){
+        return ApiResponse.fail(
+                "Credenziali non valide o sessione scaduta",
+                HttpStatus.UNAUTHORIZED.value(),
+                "AUTH_UNAUTHORIZED"
+        );
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiResponse<Void> handleAuthenticationException(AccessDeniedException ex){
+        return ApiResponse.fail(
+                "Permessi insufficienti per eseguire la richiesta",
+                HttpStatus.FORBIDDEN.value(),
+                "AUTH_FORBIDDEN"
+        );
+    }
+
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    public ApiResponse<Void> handleAuthenticationException(HttpRequestMethodNotSupportedException ex){
+        return ApiResponse.fail(
+                "Metodo HTTP non supportato per questo endpoint: " + ex.getMethod(),
+                HttpStatus.METHOD_NOT_ALLOWED.value(),
+                "METHOD_NOT_ALLOWED"
         );
     }
 }
