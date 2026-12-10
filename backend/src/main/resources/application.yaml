@@ -29,3 +29,17 @@ management:
           - http://localhost:4200
         allowed-methods:
           - GET
+
+sio:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET:d469e63c3a8fee1ab7e3ce705edbbbef561890dd8b18ff3b0a06c0051bcf41f5}
+      access-token-expiration-ms: 900000
+      refresh-token-expiration-ms: 28800000
+    cookie:
+      name: sio_refresh
+      secure: ${COOKIE_SECURE:false}
+      same_site: Strict
+    cors:
+      allowed-origins:
+        - ${CORS_ALLOWED_ORIGINS:http://locahost:4200}

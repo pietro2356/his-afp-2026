@@ -3,7 +3,7 @@ import { provideRouter, withErrorBoundaries } from '@angular/router';
 import { routes } from './app.routes';
 import Aura from '@primeuix/themes/aura';
 import { provideApi } from '@core/api';
-import { environment } from '../environments/environment';
+import { environment } from '@env/environment';
 import { MessageService } from 'primeng/api';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { httpErrorInterceptor } from '@core/interceptor/http-error-interceptor';
