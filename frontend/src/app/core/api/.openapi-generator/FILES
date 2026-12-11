@@ -4,6 +4,7 @@ api.base.service.ts
 api.module.ts
 api/admissionController.service.ts
 api/api.ts
+api/authController.service.ts
 api/gestioneRisorseSIO.service.ts
 api/patientController.service.ts
 configuration.ts
@@ -18,10 +19,13 @@ model/apiResponseListArrivalModeDTO.ts
 model/apiResponseListPathologyDTO.ts
 model/apiResponseListPatientDTO.ts
 model/apiResponseListTriageColorDTO.ts
+model/apiResponseLoginResponseDTO.ts
 model/apiResponsePathologyDTO.ts
 model/apiResponsePatientDTO.ts
 model/apiResponseVoid.ts
 model/arrivalModeDTO.ts
+model/loginRequestDTO.ts
+model/loginResponseDTO.ts
 model/models.ts
 model/pathologyDTO.ts
 model/patientDTO.ts
