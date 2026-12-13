@@ -116,7 +116,7 @@
         </td>
         <td class="text-right">
           <div class="inline-flex items-center gap-3">
-            @if (adm.stato === StatoEnum.Att) {
+            @if (adm.stato === StatoEnum.ATT) {
               <!--  ATT -> VIS -->
               <button
                 pButton
@@ -126,10 +126,10 @@
                 [outlined]="true"
                 pTooltip="Prendi in carico (In visita)"
                 tooltipPosition="left"
-                (click)="onChangeStatus(adm.id, StatoEnum.Vis)"
+                (click)="onChangeStatus(adm.id, StatoEnum.VIS)"
             ><svg pIcon="heart"></svg></button>
             }
-            @if (adm.stato === StatoEnum.Vis) {
+            @if (adm.stato === StatoEnum.VIS) {
               <!--  VIS -> OBI -->
               <button
                 pButton
@@ -139,7 +139,7 @@
                 [outlined]="true"
                 pTooltip="Sposta in Osservazione"
                 tooltipPosition="left"
-                (click)="onChangeStatus(adm.id, StatoEnum.Obi)"
+                (click)="onChangeStatus(adm.id, StatoEnum.OBI)"
             ><svg pIcon="eye"></svg></button>
             }
             <button
@@ -150,7 +150,7 @@
               [outlined]="true"
               pTooltip="Dimetti paziente"
               tooltipPosition="left"
-              (click)="onChangeStatus(adm.id, StatoEnum.Dim)"
+              (click)="onChangeStatus(adm.id, StatoEnum.DIM)"
             >
               <svg pIcon="check-circle"></svg>
             </button>
