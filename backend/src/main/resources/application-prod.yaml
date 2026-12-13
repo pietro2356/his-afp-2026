@@ -6,19 +6,34 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/sio_db?currentSchema=sio # URL di connessione al database PostgreSQL
     username: sio_user # Nome utente del database
-    password: sio_password # Password del database
+    password: sio_secret_password # Password del database
     driver-class-name: org.postgresql.Driver # Driver JDBC per PostgreSQL
   jpa:
     show-sql: false # Disabilita la stampa delle query SQL per motivi di sicurezza e performance
+    open-in-view: false # Disabilita l'apertura della sessione JPA nella vista
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
     hibernate:
       ddl-auto: validate # Valida la coerenza dello schema del database rispetto alle entità JPA
 
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: true
+
 # Configurazione della porta del server
 server:
-  port: 8080
+  port: 8081
 
 # Configurazione restrittiva dei log per l'ambiente produttivo
 logging:
   level:
-    root: warn # Livello root impostato su WARN per limitare i log superflui
-    com.sio.backend: info # Livello INFO per il monitoraggio operativo del codice SIO
+    root: warn
+    com.sio.backend: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN

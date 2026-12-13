@@ -24,4 +24,20 @@
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="FILE" />
     </root>
+
+<!--    <springProfile name="!prod">-->
+<!--        <logger name="com.sio.backend" level="DEBUG" />-->
+<!--        <logger name="org.hibernate.SQL" level="DEBUG" />-->
+<!--        <root level="INFO">-->
+<!--            <appender-ref ref="CONSOLE" />-->
+<!--            <appender-ref ref="FILE" />-->
+<!--        </root>-->
+<!--    </springProfile>-->
+
+<!--    <springProfile name="prod">-->
+<!--        <root level="WARN">-->
+<!--            <appender-ref ref="FILE" />-->
+<!--            <appender-ref ref="CONSOLE" />-->
+<!--        </root>-->
+<!--    </springProfile>-->
 </configuration>
