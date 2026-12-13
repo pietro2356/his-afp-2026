@@ -1,6 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
 import { UserRole } from '@core/api';
 import { AuthStore } from '@core/auth/auth.store/auth.store';
 import { Resources } from '@core/resources/resources';
@@ -12,17 +11,7 @@ import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
 
 @Component({
-  imports: [
-    Divider,
-    ToggleTheme,
-    NgOptimizedImage,
-    RouterLink,
-    RouterLinkActive,
-    Tag,
-    ButtonDirective,
-    Tooltip,
-    PIcon,
-  ],
+  imports: [Divider, ToggleTheme, NgOptimizedImage, Tag, ButtonDirective, Tooltip, PIcon],
   selector: 'sio-header',
   styleUrl: './header.css',
   templateUrl: './header.html',

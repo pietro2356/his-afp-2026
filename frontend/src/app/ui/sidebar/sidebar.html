@@ -1,10 +1,8 @@
 <aside
   class="w-24 h-full flex flex-col shrink-0 select-none shadow-xl backdrop-opacity-5"
 >
-  <nav
-    class="flex-1 p-3 space-y-1 overflow-y-auto items-center"
-  >
-    @for (item of navItems(); track item.route){
+  <nav class="flex-1 p-3 space-y-1 overflow-y-auto items-center">
+    @for (item of navItems(); track item.route) {
       <a
         [routerLink]="item.route"
         routerLinkActive="bg-primary-50 text-primary-600 font-semibold"
@@ -15,8 +13,8 @@
       >
         <svg [pIcon]="item.icon" [size]="28"></svg>
       </a>
-      @if (navItems().indexOf(item) !== navItems().length-1) {
-        <p-divider/>
+      @if (!$last) {
+        <p-divider />
       }
     }
   </nav>

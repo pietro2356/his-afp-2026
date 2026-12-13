@@ -1,5 +1,5 @@
 <!---
-  IMG | [strutt+reparto] | [nav-rbac] -- [utente+ruolo | btn::tema | btn::logout]
+  IMG | [strutt+reparto] -- [utente+ruolo | btn::tema | btn::logout]
 -->
 <header class="flex flex-row items-center shadow-md backdrop-opacity-5 px-2">
   <!-- IMG CONTAINER -->
@@ -21,40 +21,6 @@
     <h1 class="text-4xl font-bold">{{ reparto() }}</h1>
     <p>{{ struttura() }}</p>
   </div>
-
-  <!-- NAVIGAZIONE FILTRATA PER RUOLO -->
-  @if (authStore.isAuthenticated()) {
-    <p-divider layout="vertical" />
-    <nav class="flex items-center gap-2" aria-label="Navigazione principale">
-      <a
-        routerLink="/lista-pz"
-        routerLinkActive="bg-primary/10 text-primary font-semibold"
-        class="px-3 py-1.5 rounded-lg text-sm transition-colors hover:bg-surface-100"
-      >
-        Lista Pazienti
-      </a>
-
-      @if (authStore.canAcceptPatients()) {
-        <a
-          routerLink="/accettazione"
-          routerLinkActive="bg-primary/10 text-primary font-semibold"
-          class="px-3 py-1.5 rounded-lg text-sm transition-colors hover:bg-surface-100"
-        >
-          Accettazione
-        </a>
-      }
-
-      @if (authStore.canViewSystemStatus()) {
-        <a
-          routerLink="/stato-servizi-sio"
-          routerLinkActive="bg-primary/10 text-primary font-semibold"
-          class="px-3 py-1.5 rounded-lg text-sm transition-colors hover:bg-surface-100"
-        >
-          Stato Servizi SIO
-        </a>
-      }
-    </nav>
-  }
 
   <!-- AZIONI E PROFILO OPERATORE -->
   <div class="ml-auto mr-4 flex items-center gap-3">
