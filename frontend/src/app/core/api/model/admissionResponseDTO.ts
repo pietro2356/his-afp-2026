@@ -28,11 +28,11 @@ export interface AdmissionResponseDTO {
 }
 export namespace AdmissionResponseDTO {
     export const StatoEnum = {
-        Att: 'ATT',
-        Vis: 'VIS',
-        Obi: 'OBI',
-        Ric: 'RIC',
-        Dim: 'DIM',
+        ATT: 'ATT',
+        VIS: 'VIS',
+        OBI: 'OBI',
+        RIC: 'RIC',
+        DIM: 'DIM',
     } as const;
     export type StatoEnum = typeof StatoEnum[keyof typeof StatoEnum];
 }

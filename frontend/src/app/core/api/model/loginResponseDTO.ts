@@ -7,21 +7,16 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { UserRole } from './userRole';
 
 
 export interface LoginResponseDTO { 
     accessToken: string;
     expiresIn: number;
     username: string;
-    role: LoginResponseDTO.RoleEnum;
+    role: UserRole;
 }
 export namespace LoginResponseDTO {
-    export const RoleEnum = {
-        Doc: 'DOC',
-        Inf: 'INF',
-        Amm: 'AMM',
-    } as const;
-    export type RoleEnum = typeof RoleEnum[keyof typeof RoleEnum];
 }
 
 

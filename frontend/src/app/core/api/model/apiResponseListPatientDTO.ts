@@ -45,9 +45,9 @@ export interface ApiResponseListPatientDTO {
 }
 export namespace ApiResponseListPatientDTO {
     export const StatusEnum = {
-        Success: 'SUCCESS',
-        Error: 'ERROR',
-        Fail: 'FAIL',
+        SUCCESS: 'SUCCESS',
+        ERROR: 'ERROR',
+        FAIL: 'FAIL',
     } as const;
     export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
 }

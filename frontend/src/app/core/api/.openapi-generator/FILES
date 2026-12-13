@@ -30,6 +30,7 @@ model/models.ts
 model/pathologyDTO.ts
 model/patientDTO.ts
 model/triageColorDTO.ts
+model/userRole.ts
 param.ts
 provide-api.ts
 query.params.ts

@@ -39,7 +39,7 @@ export class Admissions {
         const data = res.data;
         if (!data) return;
 
-        if (nuovoStato === StatoEnum.Dim) {
+        if (nuovoStato === StatoEnum.DIM) {
           // const nuovaListaPz
           //   = this.#listaPz().filter((item) => item.id !== id);
           //

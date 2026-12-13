@@ -16,3 +16,4 @@ export * from './loginResponseDTO';
 export * from './pathologyDTO';
 export * from './patientDTO';
 export * from './triageColorDTO';
+export * from './userRole';
