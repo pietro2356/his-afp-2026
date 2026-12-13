@@ -1,0 +1,74 @@
+<main class="login-wrapper">
+  <section class="login-card" aria-labelledby="login-title">
+    <header class="login-header">
+      <div class="login-badge">
+        <i class="pi pi-shield" aria-hidden="true"></i>
+        <span>SIO • Pronto Soccorso</span>
+      </div>
+      <h1 id="login-title">Accesso Operatori</h1>
+      <p>Inserisci le tue credenziali aziendali per avviare il turno.</p>
+    </header>
+
+    @if (errorMessage()) {
+      <p-message
+        severity="error"
+        class="w-full"
+      >{{errorMessage()!}}</p-message>
+    }
+
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="onSubmit()"
+      class="login-form"
+      novalidate
+    >
+      <div class="field">
+        <label for="username">Nome utente</label>
+        <input
+          id="username"
+          type="text"
+          pInputText
+          formControlName="username"
+          placeholder="es. medico, infermiere"
+          autocomplete="username"
+          class="w-full"
+        />
+        @if (
+          loginForm.controls.username.invalid &&
+          loginForm.controls.username.touched
+          ) {
+          <small class="field-error">Inserisci il nome utente.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <p-password
+          inputId="password"
+          formControlName="password"
+          [feedback]="false"
+          [toggleMask]="true"
+          placeholder="••••••••"
+          autocomplete="current-password"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+        @if (
+          loginForm.controls.password.invalid &&
+          loginForm.controls.password.touched
+          ) {
+          <small class="field-error">Inserisci la password.</small>
+        }
+      </div>
+
+      <p-button
+        type="submit"
+        label="Accedi al sistema"
+        icon="pi pi-sign-in"
+        [loading]="isLoading()"
+        [disabled]="isLoading()"
+        styleClass="w-full"
+      />
+    </form>
+  </section>
+</main>
