@@ -1,66 +1,100 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '@core/auth/auth.store/auth.store';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
-import { finalize } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
+import { LoginRequestDTO } from '@core/api';
+import { InputPassword } from 'primeng/inputpassword';
+import { InputIcon } from 'primeng/inputicon';
+import { PIcon } from '@primeicons/angular';
+import { IconField } from 'primeng/iconfield';
+
+function createInitialLogin(): LoginRequestDTO {
+  return {
+    username: '',
+    password: '',
+  };
+}
 
 @Component({
-  selector: 'app-login',
-  imports: [ReactiveFormsModule, InputTextModule, PasswordModule, ButtonModule, MessageModule],
+  selector: 'sio-login',
+  imports: [
+    FormRoot,
+    FormField,
+    InputTextModule,
+    PasswordModule,
+    ButtonModule,
+    MessageModule,
+    InputPassword,
+    InputIcon,
+    PIcon,
+    IconField,
+  ],
   templateUrl: './login.html',
   styleUrl: './login.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
-  private readonly fb = inject(NonNullableFormBuilder);
-  private readonly authStore = inject(AuthStore);
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
+  readonly #authStore = inject(AuthStore);
+  readonly #router = inject(Router);
+  readonly #route = inject(ActivatedRoute);
 
-  readonly isLoading = signal(false);
-  readonly errorMessage = signal<string | null>(null);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly loginModel = signal<LoginRequestDTO>(createInitialLogin());
 
-  readonly loginForm = this.fb.group({
-    username: ['', [Validators.required]],
-    password: ['', [Validators.required]],
-  });
+  // protected mask = signal<boolean>(false);
+  protected mask = true;
 
-  onSubmit(): void {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
+  protected readonly loginForm = form(
+    this.loginModel,
+    (schemaPath) => {
+      required(schemaPath.username, {
+        when: ({ state }) => state.touched(),
+        message: 'Inserisci il nome utente.',
+      });
+      required(schemaPath.password, {
+        when: ({ state }) => state.touched(),
+        message: 'Inserisci la password.',
+      });
+    },
+    {
+      submission: {
+        action: async (field) => {
+          this.errorMessage.set(null);
+          const { username, password } = field().value();
 
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-
-    this.authStore
-      .login(this.loginForm.getRawValue())
-      .pipe(finalize(() => this.isLoading.set(false)))
-      .subscribe({
-        next: () => {
-          const rawReturnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-          const safeTarget =
-            rawReturnUrl && rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//')
-              ? rawReturnUrl
-              : '/lista-pz';
-
-          void this.router.navigateByUrl(safeTarget);
-        },
-        error: (err: unknown) => {
-          if (err instanceof HttpErrorResponse && err.status === 401) {
-            this.errorMessage.set(
-              err.error?.message ?? 'Credenziali non valide o utenza disattivata',
+          try {
+            await firstValueFrom(
+              this.#authStore.login({
+                username: username.trim(),
+                password,
+              }),
             );
-          } else {
-            this.errorMessage.set('Impossibile completare l’accesso. Riprova tra qualche istante.');
+
+            const rawReturnUrl = this.#route.snapshot.queryParamMap.get('returnUrl');
+            const safeTarget =
+              rawReturnUrl && rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//')
+                ? rawReturnUrl
+                : '/lista-pz';
+
+            await this.#router.navigateByUrl(safeTarget);
+          } catch (err: unknown) {
+            if (err instanceof HttpErrorResponse && err.status === 401) {
+              this.errorMessage.set(
+                err.error?.message ?? 'Credenziali non valide o utenza disattivata',
+              );
+            } else {
+              this.errorMessage.set(
+                'Impossibile completare l’accesso. Riprova tra qualche istante.',
+              );
+            }
           }
         },
-      });
-  }
+      },
+    },
+  );
 }

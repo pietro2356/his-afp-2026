@@ -16,59 +16,67 @@
       >{{errorMessage()!}}</p-message>
     }
 
-    <form
-      [formGroup]="loginForm"
-      (ngSubmit)="onSubmit()"
-      class="login-form"
-      novalidate
-    >
+    <form [formRoot]="loginForm" class="login-form" novalidate>
       <div class="field">
         <label for="username">Nome utente</label>
         <input
           id="username"
           type="text"
           pInputText
-          formControlName="username"
-          placeholder="es. medico, infermiere"
+          [formField]="loginForm.username"
           autocomplete="username"
           class="w-full"
         />
         @if (
-          loginForm.controls.username.invalid &&
-          loginForm.controls.username.touched
+          loginForm.username().invalid() &&
+          loginForm.username().touched()
           ) {
-          <small class="field-error">Inserisci il nome utente.</small>
+          <small class="field-error">
+            {{ loginForm.username().errors()[0]?.message }}
+          </small>
         }
       </div>
 
       <div class="field">
         <label for="password">Password</label>
-        <p-password
-          inputId="password"
-          formControlName="password"
-          [feedback]="false"
-          [toggleMask]="true"
-          placeholder="••••••••"
-          autocomplete="current-password"
-          styleClass="w-full"
-          inputStyleClass="w-full"
-        />
+        <p-iconfield>
+          <input
+            pInputPassword
+            type="password"
+            id="password"
+            [formField]="loginForm.password"
+            [(mask)]="mask"
+            class="w-full"
+            autocomplete="current-password"
+          >
+          <p-inputicon (click)="mask = !mask" style="cursor: pointer">
+            @if (mask) {
+              <svg pIcon="eye"></svg>
+            } @else {
+              <svg pIcon="eye-slash"></svg>
+            }
+          </p-inputicon>
+        </p-iconfield>
         @if (
-          loginForm.controls.password.invalid &&
-          loginForm.controls.password.touched
+          loginForm.password().invalid() &&
+          loginForm.password().touched()
           ) {
-          <small class="field-error">Inserisci la password.</small>
+          <small class="field-error">
+            {{ loginForm.password().errors()[0]?.message }}
+          </small>
         }
       </div>
 
-      <p-button
-        type="submit"
-        label="Accedi al sistema"
-        icon="pi pi-sign-in"
-        [loading]="isLoading()"
-        [disabled]="isLoading()"
-        styleClass="w-full"
-      />
+      <button
+        pButton
+        [disabled]="loginForm().submitting()"
+        class="w-full"
+      >
+        <svg pIcon="sign-in"></svg>
+        Accedi al sistema
+      </button>
     </form>
   </section>
 </main>
+
+
