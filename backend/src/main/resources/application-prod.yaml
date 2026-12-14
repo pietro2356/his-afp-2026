@@ -1,22 +1,14 @@
-# Configurazione specifica per l'ambiente di produzione (prod)
 spring:
-  application:
-    name: sio-backend # Nome identificativo del servizio
-
   datasource:
-    url: jdbc:postgresql://localhost:5432/sio_db?currentSchema=sio # URL di connessione al database PostgreSQL
-    username: sio_user # Nome utente del database
-    password: sio_secret_password # Password del database
-    driver-class-name: org.postgresql.Driver # Driver JDBC per PostgreSQL
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sio_db?currentSchema=sio}
+    username: ${SPRING_DATASOURCE_USERNAME:sio_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:sio_password}
+    driver-class-name: org.postgresql.Driver
   jpa:
-    show-sql: false # Disabilita la stampa delle query SQL per motivi di sicurezza e performance
-    open-in-view: false # Disabilita l'apertura della sessione JPA nella vista
-    properties:
-      hibernate:
-        format_sql: false
-        use_sql_comments: false
+    show-sql: false
+    open-in-view: false
     hibernate:
-      ddl-auto: validate # Valida la coerenza dello schema del database rispetto alle entità JPA
+      ddl-auto: validate
 
 springdoc:
   swagger-ui:
@@ -24,16 +16,10 @@ springdoc:
   api-docs:
     enabled: true
 
-# Configurazione della porta del server
-server:
-  port: 8081
-
-# Configurazione restrittiva dei log per l'ambiente produttivo
+# Compromesso produzione: silenzia framework e query SQL, mantiene INFO applicativi SIO
 logging:
   level:
     root: warn
-    com.sio.backend: INFO
-    org.springframework.web: INFO
-    org.springframework.security: INFO
-    org.hibernate.SQL: WARN
-    org.hibernate.orm.jdbc.bind: WARN
+    com.sio.backend: info
+    org.hibernate.SQL: warn
+    org.hibernate.orm.jdbc.bind: warn
