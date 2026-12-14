@@ -2,11 +2,13 @@ package com.sio.backend.exception;
 
 import com.sio.backend.generics.ApiResponse;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.transaction.TransactionSystemException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -16,13 +18,12 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.time.Instant;
 import java.util.NoSuchElementException;
 
 /**
  * Gestore globale delle eccezioni per l'applicazione SIO.
- * Intercetta le eccezioni sollevate dai controller e le incapsula
- * in risposte HTTP standardizzate tramite {@link ApiResponse}.
+ * Intercetta le eccezioni sollevate dai controller, registra l'evento nei log
+ * e incapsula la risposta HTTP standardizzata tramite {@link ApiResponse}.
  */
 @RestControllerAdvice
 @Slf4j
@@ -31,15 +32,17 @@ public class GlobalExceptionHandler {
     /**
      * Gestisce qualsiasi eccezione non prevista (Fallback generale).
      * Restituisce HTTP 500 Internal Server Error.
-     *
-     * @param ex l'eccezione imprevista catturata
-     * @return ApiResponse con i dettagli dell'errore interno
      */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ApiResponse<Void> handleAll(Exception ex){
-        log.error("Codifica errore: THX403");
-        log.error("Errore imprevisto non gestito: {} - StakTrace: {}", ex.getMessage(), ex.getStackTrace());
+    public ApiResponse<Void> handleAll(Exception ex, HttpServletRequest request) {
+        log.error(
+                "[THX403] Errore imprevisto su {} {}: {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMessage(),
+                ex
+        );
 
         return ApiResponse.error(
                 "Errore inaspettato dal server",
@@ -49,19 +52,25 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Gestisce argomenti non validi o richieste malformate.
+     * Gestisce argomenti non validi o violazioni di regole di dominio.
      * Restituisce HTTP 400 Bad Request.
-     *
-     * @param ex l'eccezione IllegalArgumentException sollevata
-     * @return ResponseEntity contenente l'ApiResponse di fallimento
      */
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ApiResponse<Void>> handleBadRequest(IllegalArgumentException ex){
+    public ResponseEntity<ApiResponse<Void>> handleBadRequest(
+            IllegalArgumentException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[400 Bad Request] {} {} - {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMessage()
+        );
+
         ApiResponse<Void> body = ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value()
         );
-
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
@@ -71,13 +80,20 @@ public class GlobalExceptionHandler {
     /**
      * Gestisce il fallimento nel recupero di un'entità JPA dal database.
      * Restituisce HTTP 404 Not Found.
-     *
-     * @param ex l'eccezione EntityNotFoundException sollevata
-     * @return ApiResponse con lo stato di fallimento
      */
     @ExceptionHandler(EntityNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ApiResponse<Void> handleNotFound(EntityNotFoundException ex){
+    public ApiResponse<Void> handleNotFound(
+            EntityNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[404 Not Found] {} {} - {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMessage()
+        );
+
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.NOT_FOUND.value()
@@ -87,13 +103,20 @@ public class GlobalExceptionHandler {
     /**
      * Gestisce il tentativo di accesso a elementi inesistenti.
      * Restituisce HTTP 404 Not Found.
-     *
-     * @param ex l'eccezione NoSuchElementException sollevata
-     * @return ApiResponse con lo stato di fallimento
      */
     @ExceptionHandler(NoSuchElementException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ApiResponse<Void> handleNoSuchElement(NoSuchElementException ex){
+    public ApiResponse<Void> handleNoSuchElement(
+            NoSuchElementException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[404 NoSuchElement] {} {} - {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMessage()
+        );
+
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.NOT_FOUND.value()
@@ -101,35 +124,51 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Gestisce gli errori di validazione dei DTO (es. annotazioni @NotNull, @Size).
+     * Gestisce gli errori di validazione dei DTO (@NotNull, @Size, @Pattern).
      * Restituisce HTTP 400 Bad Request aggregando i messaggi d'errore dei singoli campi.
-     *
-     * @param ex l'eccezione MethodArgumentNotValidException sollevata
-     * @return ApiResponse con l'elenco dei campi non validi
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiResponse<Void> handleMethNotValid(MethodArgumentNotValidException ex){
+    public ApiResponse<Void> handleMethNotValid(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request
+    ) {
+        String validationDetails = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
+                .reduce((s1, s2) -> s1 + "; " + s2)
+                .orElse("Validation error");
+
+        log.warn(
+                "[400 Validation] {} {} - {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                validationDetails
+        );
+
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value(),
-                ex.getBindingResult().getFieldErrors().stream()
-                        .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
-                        .reduce((s1, s2) -> s1 + "; " + s2)
-                        .orElse("Validation error")
+                validationDetails
         );
     }
 
     /**
      * Gestisce corpi di richieste HTTP illeggibili o JSON non parsabili.
      * Restituisce HTTP 400 Bad Request.
-     *
-     * @param ex l'eccezione HttpMessageNotReadableException sollevata
-     * @return ApiResponse con lo stato di fallimento
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiResponse<Void> handleMethNotValid(HttpMessageNotReadableException ex){
+    public ApiResponse<Void> handleMessageNotReadable(
+            HttpMessageNotReadableException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[400 Malformed JSON] {} {} - {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMostSpecificCause().getMessage()
+        );
+
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value()
@@ -139,13 +178,21 @@ public class GlobalExceptionHandler {
     /**
      * Gestisce errori generati a livello di transazione sul database.
      * Restituisce HTTP 400 Bad Request.
-     *
-     * @param ex l'eccezione TransactionSystemException sollevata
-     * @return ApiResponse con lo stato di fallimento
      */
     @ExceptionHandler(TransactionSystemException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiResponse<Void> handleTransaction(TransactionSystemException ex){
+    public ApiResponse<Void> handleTransaction(
+            TransactionSystemException ex,
+            HttpServletRequest request
+    ) {
+        log.error(
+                "[400 Transaction Error] {} {} - {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMostSpecificCause().getMessage(),
+                ex
+        );
+
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value()
@@ -154,7 +201,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiResponse<Void> handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException ex){
+    public ApiResponse<Void> handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[400 Type Mismatch] {} {} - Parametro '{}' non valido: {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getName(),
+                ex.getMessage()
+        );
+
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value()
@@ -163,7 +221,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UnsupportedOperationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiResponse<Void> handleUnsupportedOperation(UnsupportedOperationException ex){
+    public ApiResponse<Void> handleUnsupportedOperation(
+            UnsupportedOperationException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[400 Unsupported Operation] {} {} - {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMessage()
+        );
+
         return ApiResponse.fail(
                 ex.getMessage(),
                 HttpStatus.BAD_REQUEST.value()
@@ -171,7 +239,17 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ApiResponse<Void>> handleAuthenticationException(AuthenticationException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleAuthenticationException(
+            AuthenticationException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[401 Unauthorized] Tentativo di accesso fallito su {} {} - Causa: {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                ex.getMessage()
+        );
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(
                         ApiResponse.fail(
@@ -183,7 +261,19 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleAccessDeniedException(AccessDeniedException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleAccessDeniedException(
+            AccessDeniedException ex,
+            HttpServletRequest request,
+            Authentication authentication
+    ) {
+        String principal = (authentication != null) ? authentication.getName() : "anonymous";
+        log.warn(
+                "[403 Forbidden] Utente '{}' non autorizzato per {} {}",
+                principal,
+                request.getMethod(),
+                request.getRequestURI()
+        );
+
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(
                         ApiResponse.fail(
@@ -195,7 +285,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request
+    ) {
+        log.warn(
+                "[405 Method Not Allowed] {} {} - Metodo non supportato",
+                request.getMethod(),
+                request.getRequestURI()
+        );
+
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(ApiResponse.fail(
                         "Metodo HTTP non supportato per questo endpoint: " + ex.getMethod(),
