@@ -49,6 +49,13 @@ public class RefreshToken {
     @Column(name = "id", nullable = false)
     private Integer id;
 
+    @PrePersist
+    protected void onCreate(){
+        if (this.createdAt == null) {
+            this.createdAt = Instant.now();
+        }
+    }
+
     public RefreshToken(){}
 
     public RefreshToken(String token, UUID familyId, User user, Instant expiresAt){

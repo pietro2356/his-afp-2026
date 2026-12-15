@@ -1,5 +1,6 @@
 package com.sio.backend.auth;
 
+import lombok.Getter;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
@@ -8,10 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.UUID;
 
+
 @Service
 class RefreshTokenService {
 
     private final RefreshTokenRepository repo;
+    @Getter
     private final long refreshTokenExpirationSeconds;
 
     public RefreshTokenService(
@@ -80,4 +83,5 @@ class RefreshTokenService {
         repo.findByTokenWithUser(rawToken)
                 .ifPresent(rt -> repo.revokeAllByFamilyId(rt.getFamilyId()));
     }
+
 }
