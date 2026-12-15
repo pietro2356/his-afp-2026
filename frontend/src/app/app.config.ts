@@ -9,6 +9,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { httpErrorInterceptor } from '@core/interceptor/http-error-interceptor';
 import { GlobalErrorHandler } from '@core/handler/global-error-handler';
 import { providePrimeNG } from 'primeng/config';
+import { authInterceptor } from '@core/interceptor/auth-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,7 +26,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideApi(environment.apiUrl),
     MessageService,
-    provideHttpClient(withInterceptors([httpErrorInterceptor])),
+    provideHttpClient(withInterceptors([httpErrorInterceptor, authInterceptor])),
     {
       provide: ErrorHandler,
       useClass: GlobalErrorHandler,
