@@ -12,6 +12,12 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: unknown) => {
       if (!(err instanceof HttpErrorResponse)) return throwError(() => err);
 
+      if (err.status === HttpStatusCode.Unauthorized &&
+        (/(^|\/)auth\/refresh(\/|$)/.test(req.url)) || (/(^|\/)auth\/login(\/|$)/.test(req.url))
+      ){
+        return throwError(() => err);
+      }
+
       if (err.status === 0){
         msgService.add({
           severity: 'error',

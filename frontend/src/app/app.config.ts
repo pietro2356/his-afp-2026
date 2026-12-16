@@ -1,4 +1,4 @@
-import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withErrorBoundaries } from '@angular/router';
 import { routes } from './app.routes';
 import Aura from '@primeuix/themes/aura';
@@ -10,6 +10,7 @@ import { httpErrorInterceptor } from '@core/interceptor/http-error-interceptor';
 import { GlobalErrorHandler } from '@core/handler/global-error-handler';
 import { providePrimeNG } from 'primeng/config';
 import { authInterceptor } from '@core/interceptor/auth-interceptor';
+import { AuthStore } from '@core/auth/auth-store/auth-store';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,6 +28,7 @@ export const appConfig: ApplicationConfig = {
     provideApi(environment.apiUrl),
     MessageService,
     provideHttpClient(withInterceptors([httpErrorInterceptor, authInterceptor])),
+    provideAppInitializer(() => inject(AuthStore).refreshSession()),
     {
       provide: ErrorHandler,
       useClass: GlobalErrorHandler,

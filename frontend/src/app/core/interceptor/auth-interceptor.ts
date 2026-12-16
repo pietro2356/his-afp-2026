@@ -1,8 +1,11 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpStatusCode } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthStore } from '@core/auth/auth-store/auth-store';
+import { AuthStore, TAccessToken } from '@core/auth/auth-store/auth-store';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, finalize, map, Observable, shareReplay, switchMap, throwError } from 'rxjs';
+
+let refreshInProgress$: Observable<TAccessToken> | null = null;
+
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authStore = inject(AuthStore);
@@ -48,6 +51,25 @@ function handle401AndRetry(
   router: Router,
   err: HttpErrorResponse,
 ) {
+  if (!refreshInProgress$){
+    refreshInProgress$ = authStore.refreshSession()
+      .pipe(
+        map((dto) => dto?.accessToken ?? null),
+        finalize(() => refreshInProgress$ = null),
+        shareReplay(1)
+      )
+  }
 
+  return refreshInProgress$.pipe(
+    switchMap((newToken) => {
+      if (!newToken){
+        void router.navigate(['/login'],{
+          queryParams: {returnUrl: router.url}
+        });
+        return throwError(() => err);
+      }
+      return next(addBearerToken(outGoingReq, newToken));
+    })
+  )
 }
 
