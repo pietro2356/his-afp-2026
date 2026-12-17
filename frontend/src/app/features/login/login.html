@@ -1,1 +1,77 @@
-<p>login works!</p>
+<main>
+  <section>
+    <header>
+      <h1>Accesso Operatori Sanitari e Amministrativi</h1>
+    </header>
+
+    @if (errorMessage()) {
+      <p-message
+        severity="error"
+        class="w-full"
+      >
+        {{errorMessage()}}
+      </p-message>
+    }
+
+    <form [formRoot]="loginForm" novalidate>
+      <!--  USERNAME  -->
+      <div class="filed">
+        <label for="username">Nome utente</label>
+        <input
+          id="username"
+          type="text"
+          pInputText
+          autocomplete="username"
+          class="w-full"
+          [formField]="loginForm.username"
+        />
+        @if (loginForm.username().invalid() &&
+          loginForm.username().touched()
+          ){
+          <small class="text-red-500 text-xs">
+            {{ loginForm.username().errors()[0]?.message }}
+          </small>
+        }
+      </div>
+
+      <!--  PASSWORD  -->
+      <div class="filed">
+        <label for="password">Password</label>
+        <p-iconfield>
+          <input
+            id="password"
+            type="password"
+            pInputPassword
+            autocomplete="current-password"
+            class="w-full"
+            [formField]="loginForm.password"
+          />
+          <p-inputicon (click)="mask = !mask" style="cursor: pointer">
+            @if (mask) {
+              <svg pIcon="eye"></svg>
+            } @else {
+              <svg pIcon="eye-slash"></svg>
+            }
+          </p-inputicon>
+        </p-iconfield>
+
+        @if (loginForm.password().invalid() &&
+        loginForm.password().touched()
+          ){
+          <small class="text-red-500 text-xs">
+            {{ loginForm.password().errors()[0]?.message }}
+          </small>
+        }
+      </div>
+
+      <button
+        pButton
+        [disabled]="loginForm().submitting()"
+        class="w-full"
+      >
+        <svg pIcon="sign-in"></svg>
+        Accedi
+      </button>
+    </form>
+  </section>
+</main>

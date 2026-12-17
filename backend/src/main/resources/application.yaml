@@ -16,7 +16,6 @@ springdoc:
     path: /swagger-ui.html
   default-produces-media-type: application/json
 
-
 management:
   endpoint:
     health:
@@ -42,4 +41,4 @@ sio:
       same_site: Strict
     cors:
       allowed-origins:
-        - ${CORS_ALLOWED_ORIGINS:http://locahost:4200}
+        - ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

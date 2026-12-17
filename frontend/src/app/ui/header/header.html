@@ -29,5 +29,18 @@
   <!-- AZIONI -->
   <div class="ml-auto mr-4">
     <sio-toggle-theme />
+    @if (authStore.isAuthenticated()) {
+      <button
+        pButton
+        type="button"
+        severity="danger"
+        size="small"
+        [outlined]="true"
+        (click)="onLogout()"
+      >
+        <svg pIcon="sign-out"></svg>
+        <span>Esci</span>
+      </button>
+    }
   </div>
 </header>
