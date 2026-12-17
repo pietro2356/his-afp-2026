@@ -27,7 +27,18 @@
   </div>
 
   <!-- AZIONI -->
-  <div class="ml-auto mr-4">
+  <div class="ml-auto mr-4 flex items-center gap-3">
+    @if (authStore.currentUser(); as user){
+      <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-surface-100">
+        <svg pIcon="user" [size]="15"></svg>
+        <span class="text-sm font-medium">{{user.username}}</span>
+        <p-tag
+          [value]="roleBadge().label"
+          [severity]="roleBadge().severity"
+        />
+      </div>
+    }
+
     <sio-toggle-theme />
     @if (authStore.isAuthenticated()) {
       <button
