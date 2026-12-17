@@ -51,7 +51,9 @@
         <th id="pz_col">Paziente</th>
         <th id="patologia_col">Patologia / Arrivo</th>
         <th id="stato_col" class="w-40">Stato</th>
-        <th id="azioni_col" class="w-44 text-right">Azioni rapide</th>
+        @if (canPerformClinicalAction()) {
+          <th id="azioni_col" class="w-44 text-right">Azioni rapide</th>
+        }
       </tr>
     </ng-template>
 
@@ -114,48 +116,52 @@
             [value]="getStatoValue(adm.stato)"
           />
         </td>
-        <td class="text-right">
-          <div class="inline-flex items-center gap-3">
-            @if (adm.stato === StatoEnum.ATT) {
-              <!--  ATT -> VIS -->
-              <button
-                pButton
-                [iconOnly]="true"
-                severity="info"
-                size="small"
-                [outlined]="true"
-                pTooltip="Prendi in carico (In visita)"
-                tooltipPosition="left"
-                (click)="onChangeStatus(adm.id, StatoEnum.VIS)"
-            ><svg pIcon="heart"></svg></button>
-            }
-            @if (adm.stato === StatoEnum.VIS) {
-              <!--  VIS -> OBI -->
-              <button
-                pButton
-                [iconOnly]="true"
-                severity="secondary"
-                size="small"
-                [outlined]="true"
-                pTooltip="Sposta in Osservazione"
-                tooltipPosition="left"
-                (click)="onChangeStatus(adm.id, StatoEnum.OBI)"
-            ><svg pIcon="eye"></svg></button>
-            }
-            <button
-              pButton
-              severity="success"
-              [iconOnly]="true"
-              size="small"
-              [outlined]="true"
-              pTooltip="Dimetti paziente"
-              tooltipPosition="left"
-              (click)="onChangeStatus(adm.id, StatoEnum.DIM)"
-            >
-              <svg pIcon="check-circle"></svg>
-            </button>
-          </div>
-        </td>
+        @if (canPerformClinicalAction()) {
+          <td class="text-right">
+            <div class="inline-flex items-center gap-3">
+              @if (authStore.canSetVisitOrObi() && adm.stato === StatoEnum.ATT) {
+                <!--  ATT -> VIS -->
+                <button
+                  pButton
+                  [iconOnly]="true"
+                  severity="info"
+                  size="small"
+                  [outlined]="true"
+                  pTooltip="Prendi in carico (In visita)"
+                  tooltipPosition="left"
+                  (click)="onChangeStatus(adm.id, StatoEnum.VIS)"
+              ><svg pIcon="heart"></svg></button>
+              }
+              @if (authStore.canSetVisitOrObi() && adm.stato === StatoEnum.VIS) {
+                <!--  VIS -> OBI -->
+                <button
+                  pButton
+                  [iconOnly]="true"
+                  severity="secondary"
+                  size="small"
+                  [outlined]="true"
+                  pTooltip="Sposta in Osservazione"
+                  tooltipPosition="left"
+                  (click)="onChangeStatus(adm.id, StatoEnum.OBI)"
+              ><svg pIcon="eye"></svg></button>
+              }
+              @if (authStore.canDischargeOrAdmit() && adm.stato !== StatoEnum.DIM) {
+                <button
+                  pButton
+                  severity="success"
+                  [iconOnly]="true"
+                  size="small"
+                  [outlined]="true"
+                  pTooltip="Dimetti paziente"
+                  tooltipPosition="left"
+                  (click)="onChangeStatus(adm.id, StatoEnum.DIM)"
+                >
+                  <svg pIcon="check-circle"></svg>
+                </button>
+              }
+            </div>
+          </td>
+        }
       </tr>
     </ng-template>
   </p-table>

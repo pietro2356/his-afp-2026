@@ -28,17 +28,17 @@ export class AuthStore {
 
   // RBAC
   readonly canAcceptPatient = computed(() => {
-    const role = this.userRole.toString();
+    const role = this.userRole();
     return role === UserRole.DOC || role === UserRole.INF;
   });
 
   readonly canSetVisitOrObi = computed(() => {
-    const role = this.userRole.toString();
+    const role = this.userRole();
     return role === UserRole.DOC || role === UserRole.INF;
   });
 
-  readonly canDischargeOrAdmit = computed(() => this.userRole.toString() === UserRole.DOC);
-  readonly canViewSystemStatus = computed(() => this.userRole.toString() === UserRole.AMM);
+  readonly canDischargeOrAdmit = computed(() => this.userRole() === UserRole.DOC);
+  readonly canViewSystemStatus = computed(() => this.userRole() === UserRole.AMM);
 
   // LOGIN
   login(credential: LoginRequestDTO): Observable<LoginResponseDTO>{

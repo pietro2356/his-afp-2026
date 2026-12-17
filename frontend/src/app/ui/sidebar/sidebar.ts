@@ -1,8 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Tooltip } from 'primeng/tooltip';
 import { PIcon } from '@primeicons/angular';
 import { Divider } from 'primeng/divider';
+import { AuthStore } from '@core/auth/auth-store/auth-store';
 
 interface INavItem{
   label: string;
@@ -18,23 +19,34 @@ type TAmbiente = 'S' | 'T' | 'P';
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
-  readonly navItems = signal<INavItem[]>([
-    {
-      label: 'Lista pazienti',
-      icon: 'user',
-      route: '/lista-pz',
-    },
-    {
-      label: 'Accettazione',
-      icon: 'user-plus',
-      route: '/accettazione',
-    },
-    {
-      label: 'Stato SIO',
-      icon: 'server',
-      route: '/stato-servizi-sio',
-    },
-  ]);
+  readonly #authStore = inject(AuthStore);
+  readonly navItems = computed<INavItem[]>(() => {
+    const items = [
+      {
+        label: 'Lista pazienti',
+        icon: 'user',
+        route: '/lista-pz',
+      }
+    ];
+
+    if (this.#authStore.canAcceptPatient()){
+      items.push({
+        label: 'Accettazione',
+        icon: 'user-plus',
+        route: '/accettazione',
+      });
+    }
+
+    if (this.#authStore.canViewSystemStatus()){
+      items.push({
+        label: 'Stato SIO',
+        icon: 'server',
+        route: '/stato-servizi-sio',
+      });
+    }
+
+    return items;
+  });
   readonly versione = signal('v0.0.1');
   readonly ambiente = signal<TAmbiente>('T');
 }

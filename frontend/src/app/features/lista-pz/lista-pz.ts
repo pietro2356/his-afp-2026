@@ -15,6 +15,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import { ButtonDirective } from 'primeng/button';
 import { PIcon } from '@primeicons/angular';
+import { AuthStore } from '@core/auth/auth-store/auth-store';
 
 @Component({
   imports: [
@@ -34,12 +35,17 @@ import { PIcon } from '@primeicons/angular';
   templateUrl: './lista-pz.html',
 })
 export class ListaPz {
+  protected readonly authStore = inject(AuthStore);
   protected readonly admService = inject(Admissions);
   readonly #risorseService = inject(GestioneRisorseSIOService);
   readonly #msgService = inject(MessageService);
 
   protected searchQuery = signal<string>('');
   protected readonly selectedColorCode = signal<string>('ALL');
+
+  protected readonly canPerformClinicalAction = computed(() =>
+    this.authStore.canSetVisitOrObi() || this.authStore.canDischargeOrAdmit()
+  )
 
   protected readonly triageColors = toSignal(
     this.#risorseService.getAllTriageColors().pipe(
