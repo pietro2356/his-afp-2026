@@ -29,6 +29,15 @@ management:
         allowed-methods:
           - GET
 
+logging:
+  file:
+    name: logs/sio.log
+  logback:
+    rollingpolicy:
+      file-name-pattern: logs/archived/sio-%d{yyyy-MM-dd}.%i.log
+      max-file-size: 10MB
+      max-history: 30
+
 sio:
   security:
     jwt:

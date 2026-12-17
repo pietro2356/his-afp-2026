@@ -20,5 +20,9 @@ server:
 # Configurazione restrittiva dei log per l'ambiente produttivo
 logging:
   level:
-    root: warn # Livello root impostato su WARN per limitare i log superflui
-    com.sio.backend: info # Livello INFO per il monitoraggio operativo del codice SIO
+    root: WARN # Livello root impostato su WARN per limitare i log superflui
+    com.sio.backend: INFO # Livello INFO per il monitoraggio operativo del codice SIO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.sql: WARN
+    org.hibernate.orm.jdbc.bind: WARN
