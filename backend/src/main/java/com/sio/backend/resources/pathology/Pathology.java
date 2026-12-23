@@ -1,9 +1,6 @@
 package com.sio.backend.resources.pathology;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -34,24 +31,10 @@ public class Pathology {
     @Column(name = "created_at")
     private Instant createdAt;
 
-//    public String getCode(){
-//        return code;
-//    }
-//    public void setCode(String code){
-//        this.code = code;
-//    }
-//
-//    public String getDescription() {
-//        return description;
-//    }
-//    public void setDescription(String description) {
-//        this.description = description;
-//    }
-//
-//    public Instant getCreatedAt() {
-//        return createdAt;
-//    }
-//    public void setCreatedAt(Instant createdAt) {
-//        this.createdAt = createdAt;
-//    }
+    @PrePersist
+    protected void onCreate(){
+        if (this.createdAt == null) {
+            this.createdAt = Instant.now();
+        }
+    }
 }
