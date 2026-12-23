@@ -42,17 +42,15 @@ class AdmissionController {
         return ApiResponse.success(service.accettazionePaziente(req));
     }
 
-    // admissions/<ID>/stato
     @PutMapping("/{id}/stato")
     @PreAuthorize(
-            "hasRole('DOC') or " +
-                    "(hasRole('INF') and " +
-                    "(#stato.name() == 'VIS' or #stato.name() == 'OBI'))"
+            "(hasRole('DOC') and (#stato.name() != 'DIM' and #stato.name() != 'RIC')) or " +
+                    "(hasRole('INF') and (#stato.name() == 'VIS' or #stato.name() == 'OBI'))"
     )
     public ApiResponse<AdmissionResponseDTO> updateStato(
             @PathVariable Integer id,
             @RequestParam AdmissionStatus stato
-    ){
+    ) {
         return ApiResponse.success(service.updateStato(id, stato));
     }
 }
