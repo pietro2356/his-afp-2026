@@ -12,9 +12,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,14 +23,15 @@ import java.util.List;
 @Tag(name="Gestione risorse SIO", description = "Endpoint per la gestione delle risorse SIO")
 class ResourcesController {
 
-    // FIXME: Rimuovere @Autowired e sostiruire con DI Costruttuore
-    @Autowired
-    private PathologyService pathologiesService;
-    @Autowired
-    private TriageColorService triageColorService;
-    @Autowired
-    private ArrivalModeService arrivalModeService;
+    private final PathologyService pathologiesService;
+    private final TriageColorService triageColorService;
+    private final ArrivalModeService arrivalModeService;
 
+    public ResourcesController(PathologyService pathologiesService, TriageColorService triageColorService, ArrivalModeService arrivalModeService) {
+        this.pathologiesService = pathologiesService;
+        this.triageColorService = triageColorService;
+        this.arrivalModeService = arrivalModeService;
+    }
 
     @Operation(summary = "Recupera tutte le patologie", description = "Recupero di tutte le patologie presenti a DB")
     @ApiResponses(value = {
@@ -42,6 +41,7 @@ class ResourcesController {
         )
     })
     @GetMapping("/pathologies")
+    @PreAuthorize("hasAnyRole('AMM', 'DOC', 'INF')")
     public ApiResponse<List<PathologyDTO>> getAllPathologies() {
         return ApiResponse.success(
                 pathologiesService.getAllPathologies()
@@ -49,11 +49,13 @@ class ResourcesController {
     }
 
     @GetMapping("/triagecolors")
+    @PreAuthorize("hasAnyRole('AMM', 'DOC', 'INF')")
     public ApiResponse<List<TriageColorDTO>> getAllTriageColors(){
         return ApiResponse.success(triageColorService.getAllTriageColors());
     }
 
     @GetMapping("/arrivalmodes")
+    @PreAuthorize("hasAnyRole('AMM', 'DOC', 'INF')")
     public ApiResponse<List<ArrivalModeDTO>> getAllArrivalModes(){
         return ApiResponse.success(arrivalModeService.getAllArrivalModes());
     }
@@ -63,6 +65,7 @@ class ResourcesController {
             description = "Recupero di una patologia dato il suo codice"
     )
     @GetMapping("/pathologies/{code}")
+    @PreAuthorize("hasAnyRole('AMM', 'DOC', 'INF')")
     public ApiResponse<PathologyDTO> getPathologiesByCode(
             @Parameter(description = "Codice identificativo della patologia", example = "C02")
             @Valid
@@ -75,11 +78,13 @@ class ResourcesController {
     }
 
     @PostMapping("/pathologies")
-    public PathologyDTO createPathology(@Valid @RequestBody PathologyDTO dto){
-        return pathologiesService.createNewPathology(dto);
+    @PreAuthorize("hasRole('AMM')")
+    public ApiResponse<PathologyDTO> createPathology(@Valid @RequestBody PathologyDTO dto){
+        return ApiResponse.success(pathologiesService.createNewPathology(dto));
     }
 
     @DeleteMapping("/pathologies")
+    @PreAuthorize("hasRole('AMM')")
     public ApiResponse<Void> deletePathology(@RequestParam String code){
         pathologiesService.deletePathology(code);
 
@@ -87,19 +92,9 @@ class ResourcesController {
     }
 
     @PutMapping("/pathologies")
-    public ApiResponse<PathologyDTO> editPathology(@RequestBody PathologyDTO dto){
+    @PreAuthorize("hasRole('AMM')")
+    public ApiResponse<PathologyDTO> editPathology(@Valid @RequestBody PathologyDTO dto){
         PathologyDTO newDto = pathologiesService.editPathology(dto);
         return ApiResponse.success(newDto);
-    }
-
-    @GetMapping("/sim-error")
-    public ApiResponse<PathologyDTO> getSimError() throws Exception {
-        throw new Exception("è scoppiato tutto!");
-//        throw new EntityNotFoundException("Patologia non trovata!");
-//        throw new IllegalArgumentException("Dati non validi");
-//        return ApiResponse.error(
-//                "Messaggio di errore simulato",
-//                HttpStatus.INTERNAL_SERVER_ERROR.value()
-//                );
     }
 }
