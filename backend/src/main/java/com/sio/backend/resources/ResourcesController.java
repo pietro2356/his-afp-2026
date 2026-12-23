@@ -21,11 +21,11 @@ import java.util.List;
 
 
 @RestController
-@CrossOrigin
 @RequestMapping("/resources")
 @Tag(name="Gestione risorse SIO", description = "Endpoint per la gestione delle risorse SIO")
 class ResourcesController {
 
+    // FIXME: Rimuovere @Autowired e sostiruire con DI Costruttuore
     @Autowired
     private PathologyService pathologiesService;
     @Autowired
