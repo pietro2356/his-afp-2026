@@ -31,7 +31,7 @@ $$
     END
 $$;
 
--- Enum dedicato alla Task 3 (RIS)
+-- Enum dedicato alla Task 4 (RIS)
 DO
 $$
     BEGIN
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS admissions
     -- Task 2 (Monitor Dimessi)
     data_ora_dimissione  TIMESTAMP,
 
-    -- Task 4 (Chiusura Verbale DIM / RIC)
+    -- Task 3 (Chiusura Verbale DIM / RIC)
     diagnosi_dimissione  TEXT,
     reparto_destinazione VARCHAR(100),
     chiuso_da            VARCHAR(50)
@@ -138,7 +138,7 @@ CREATE TABLE IF NOT EXISTS refresh_tokens
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token ON refresh_tokens (token);
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family ON refresh_tokens (family_id);
 
--- 6. Task 3 — Tabella Esami Radiologici (RIS)
+-- 6. Task 4 — Tabella Esami Radiologici (RIS)
 CREATE TABLE IF NOT EXISTS radiology_exams
 (
     id                  SERIAL PRIMARY KEY,
@@ -155,23 +155,23 @@ CREATE TABLE IF NOT EXISTS radiology_exams
 CREATE INDEX IF NOT EXISTS idx_radiology_exams_admission ON radiology_exams (admission_id);
 CREATE INDEX IF NOT EXISTS idx_radiology_exams_stato ON radiology_exams (stato);
 
--- 7. Task 4 — Tabella Parametri Vitali
+-- 7. Task 3 — Tabella Parametri Vitali
 CREATE TABLE IF NOT EXISTS vital_signs
 (
-    id                  SERIAL PRIMARY KEY,
-    admission_id        INTEGER       NOT NULL REFERENCES admissions (id) ON DELETE CASCADE,
-    pressione_sistolica INTEGER       NOT NULL, -- mmHg
-    pressione_diastolica INTEGER      NOT NULL, -- mmHg
-    frequenza_cardiaca  INTEGER       NOT NULL, -- bpm
-    spo2                INTEGER       NOT NULL, -- %
-    temperatura         NUMERIC(4, 1) NOT NULL, -- °C
-    dolore_nrs          INTEGER       NOT NULL, -- scala 0-10
-    rilevato_da         VARCHAR(50)   NOT NULL,
-    data_ora_rilevazione TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id                   SERIAL PRIMARY KEY,
+    admission_id         INTEGER       NOT NULL REFERENCES admissions (id) ON DELETE CASCADE,
+    pressione_sistolica  INTEGER       NOT NULL, -- mmHg
+    pressione_diastolica INTEGER       NOT NULL, -- mmHg
+    frequenza_cardiaca   INTEGER       NOT NULL, -- bpm
+    spo2                 INTEGER       NOT NULL, -- %
+    temperatura          NUMERIC(4, 1) NOT NULL, -- °C
+    dolore_nrs           INTEGER       NOT NULL, -- scala 0-10
+    rilevato_da          VARCHAR(50)   NOT NULL,
+    data_ora_rilevazione TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_vital_signs_admission ON vital_signs (admission_id);
 
--- 8. Task 4 — Tabella Diario Medico / Note Cliniche
+-- 8. Task 3 — Tabella Diario Medico / Note Cliniche
 CREATE TABLE IF NOT EXISTS clinical_notes
 (
     id                 SERIAL PRIMARY KEY,
@@ -284,7 +284,7 @@ SELECT id, TO_CHAR(CURRENT_DATE, 'YYYY') || '-0008', NOW() - INTERVAL '40 hours'
 FROM patients WHERE codice_fiscale = 'GLLPLA68D18L378X'
 ON CONFLICT (braccialetto) DO NOTHING;
 
--- --- SEEDING TASK 3 (Esami Radiologici RIS) ---
+-- --- SEEDING TASK 4 (Esami Radiologici RIS) ---
 INSERT INTO radiology_exams (admission_id, tipologia_esame, quesito_clinico, stato, note_esecuzione,
                              data_ora_richiesta, data_ora_esecuzione, richiesto_da, eseguito_da)
 SELECT a.id, 'RX Torace', 'Sospetto addensamento polmonare basale dx', 'RICHIESTA', NULL,
@@ -302,7 +302,7 @@ FROM admissions a
 WHERE a.braccialetto = TO_CHAR(CURRENT_DATE, 'YYYY') || '-0002'
   AND NOT EXISTS (SELECT 1 FROM radiology_exams r WHERE r.admission_id = a.id AND r.tipologia_esame = 'RX Caviglia Sx');
 
--- --- SEEDING TASK 4 (Parametri Vitali & Diario Medico) ---
+-- --- SEEDING TASK 3 (Parametri Vitali & Diario Medico) ---
 -- Paziente 0004 (Giovanni Neri - VIS) con valori fuori soglia (SpO2 88%, FC 118, PA 165/95)
 INSERT INTO vital_signs (admission_id, pressione_sistolica, pressione_diastolica, frequenza_cardiaca, spo2,
                          temperatura, dolore_nrs, rilevato_da, data_ora_rilevazione)
