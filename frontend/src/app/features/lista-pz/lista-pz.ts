@@ -43,9 +43,9 @@ export class ListaPz {
   protected searchQuery = signal<string>('');
   protected readonly selectedColorCode = signal<string>('ALL');
 
-  protected readonly canPerformClinicalAction = computed(() =>
-    this.authStore.canSetVisitOrObi() || this.authStore.canDischargeOrAdmit()
-  )
+  protected readonly canPerformClinicalAction = computed(
+    () => this.authStore.canSetVisitOrObi() || this.authStore.canDischargeOrAdmit(),
+  );
 
   protected readonly triageColors = toSignal(
     this.#risorseService.getAllTriageColors().pipe(
@@ -57,17 +57,15 @@ export class ListaPz {
     },
   );
 
-  protected readonly triageColorBtn = computed(() => {
-    const tc = this.triageColors();
-    tc.push({
+  protected readonly triageColorBtn = computed(() => [
+    ...this.triageColors(),
+    {
       code: 'ALL',
       displayName: 'Tutto',
       priority: 0,
       hexValue: '#EEE',
-    });
-
-    return tc;
-  });
+    },
+  ]);
 
   protected readonly filteredAdmissions = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
