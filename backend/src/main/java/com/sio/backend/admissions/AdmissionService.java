@@ -70,7 +70,6 @@ class AdmissionService {
          *      1. Delegare upsert del paziente anagrafico -> Ottenere Patient
          *      2. Verifica che il PZ non abbia episodi aperti (stato != DIM)
          *      3. Recupero dei dizionari tramite codice
-         *
          *      4. Creazione episodio di accettazione PZ
          */
 

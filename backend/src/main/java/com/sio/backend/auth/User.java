@@ -1,6 +1,5 @@
 package com.sio.backend.auth;
 
-import com.sio.backend.patients.PatientSex;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -52,7 +51,7 @@ public class User implements UserDetails {
     private Integer id;
 
 
-    @Override
+    //@Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
