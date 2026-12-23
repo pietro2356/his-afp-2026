@@ -13,10 +13,6 @@ export class Admissions {
   readonly #loading = signal<boolean>(false);
   readonly loading = this.#loading.asReadonly();
 
-  constructor() {
-    this.fetchAdmissions();
-  }
-
   public fetchAdmissions(): void {
     this.#loading.set(true);
     this.#admController

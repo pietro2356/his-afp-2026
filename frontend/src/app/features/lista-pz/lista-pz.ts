@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Admissions } from '@core/admissions/admissions';
 import { TableModule } from 'primeng/table';
 import { Row } from '@core/directives/row';
@@ -34,7 +34,7 @@ import { AuthStore } from '@core/auth/auth-store/auth-store';
   styleUrl: './lista-pz.css',
   templateUrl: './lista-pz.html',
 })
-export class ListaPz {
+export class ListaPz implements OnInit {
   protected readonly authStore = inject(AuthStore);
   protected readonly admService = inject(Admissions);
   readonly #risorseService = inject(GestioneRisorseSIOService);
@@ -88,6 +88,10 @@ export class ListaPz {
       );
     });
   });
+
+  ngOnInit(): void {
+    this.admService.fetchAdmissions();
+  }
 
   protected getArrivalModeIcon(code?: string) {
     switch (code) {
