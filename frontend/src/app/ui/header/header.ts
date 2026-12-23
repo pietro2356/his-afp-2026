@@ -2,7 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Divider } from 'primeng/divider';
 import { ToggleTheme } from '@ui/toggle-theme/toggle-theme';
 import { NgOptimizedImage } from '@angular/common';
-import { Resources } from '@core/resources/resources';
 import { AuthStore } from '@core/auth/auth-store/auth-store';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
@@ -20,7 +19,6 @@ export class Header {
   readonly reparto = signal('Pronto Soccorso');
   readonly struttura = signal('Presidio Ospedaliero di Arco');
 
-  res = inject(Resources);
   readonly patho = signal<string>('');
 
   protected readonly roleBadge = computed<{
@@ -38,10 +36,6 @@ export class Header {
         return { label: 'Ospite', severity: 'secondary' };
     }
   });
-
-  constructor() {
-    this.res.fetchPatologie();
-  }
 
   protected onLogout(): void {
     this.authStore.logout().subscribe();
