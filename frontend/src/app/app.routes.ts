@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { MainLayout } from '@layout/main-layout/main-layout';
-import { RisLayout } from '@layout/ris-layout/ris-layout';
 import { StatoServiziSio } from './features/stato-sio/stato-servizi-sio/stato-servizi-sio';
 import { RoutingError } from '@ui/errors/routing-error/routing-error';
 import { roleGuard } from '@core/guard/role-guard';
@@ -46,11 +45,6 @@ export const routes: Routes = [
         errorComponent: RoutingError
       },
     ],
-  },
-  {
-    path: 'ris',
-    canActivate: [authGuard],
-    component: RisLayout,
   },
   {
     path: '**',
