@@ -1,19 +1,32 @@
-<main>
-  <section>
-    <header>
-      <h1>Accesso Operatori Sanitari e Amministrativi</h1>
+<main class="min-h-dvh flex items-center justify-center p-6 bg-(--p-surface-ground)">
+  <section
+    class="w-full max-w-105 p-8 rounded-xl bg-(--p-surface-card) shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col gap-6"
+    aria-labelledby="login-title"
+  >
+    <header class="flex flex-col gap-2">
+      <div
+        class="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-full text-[0.8rem] font-semibold text-(--p-primary-color) bg-[color-mix(in_srgb,var(--p-primary-color)_12%,transparent)]"
+      >
+        <i class="pi pi-shield" aria-hidden="true"></i>
+        <span>SIO • Pronto Soccorso</span>
+      </div>
+      <h1 id="login-title" class="m-0 text-2xl font-bold text-(--p-text-color)">
+        Accesso Operatori
+      </h1>
+      <p class="m-0 text-[0.9rem] text-(--p-text-muted-color)">
+        Inserisci le tue credenziali aziendali per avviare il turno.
+      </p>
     </header>
 
     @if (errorMessage()) {
-      <p-message
-        severity="error"
-        class="w-full"
-      >
-        {{errorMessage()}}
-      </p-message>
+      <p-message severity="error" class="w-full">{{ errorMessage()! }}</p-message>
     }
 
-    <form [formRoot]="loginForm" novalidate>
+    <form
+      [formRoot]="loginForm"
+      class="flex flex-col gap-5"
+      novalidate
+    >
       <!--  USERNAME  -->
       <div class="filed">
         <label for="username">Nome utente</label>
@@ -26,7 +39,7 @@
           [formField]="loginForm.username"
         />
         @if (loginForm.username().invalid() &&
-          loginForm.username().touched()
+        loginForm.username().touched()
           ){
           <small class="text-red-500 text-xs">
             {{ loginForm.username().errors()[0]?.message }}

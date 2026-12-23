@@ -1,9 +1,6 @@
 package com.sio.backend.resources.triageColors;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -39,4 +36,11 @@ public class TriageColor {
     @Size(max = 20)
     @Column(name = "code", nullable = false, length = 20)
     private String code;
+
+    @PrePersist
+    protected void onCreate(){
+        if (this.createdAt == null) {
+            this.createdAt = Instant.now();
+        }
+    }
 }

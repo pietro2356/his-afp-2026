@@ -13,6 +13,6 @@ export class GlobalErrorHandler implements ErrorHandler {
     }
   }
   onViewError?(error: Error, details: ErrorDetails): void {
-    throw new Error('Method not implemented.');
+    console.error(error, details);
   }
 }

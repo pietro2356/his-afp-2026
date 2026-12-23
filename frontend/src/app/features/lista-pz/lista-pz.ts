@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Admissions } from '@core/admissions/admissions';
 import { TableModule } from 'primeng/table';
 import { Row } from '@core/directives/row';
@@ -34,7 +34,7 @@ import { AuthStore } from '@core/auth/auth-store/auth-store';
   styleUrl: './lista-pz.css',
   templateUrl: './lista-pz.html',
 })
-export class ListaPz {
+export class ListaPz implements OnInit {
   protected readonly authStore = inject(AuthStore);
   protected readonly admService = inject(Admissions);
   readonly #risorseService = inject(GestioneRisorseSIOService);
@@ -43,9 +43,9 @@ export class ListaPz {
   protected searchQuery = signal<string>('');
   protected readonly selectedColorCode = signal<string>('ALL');
 
-  protected readonly canPerformClinicalAction = computed(() =>
-    this.authStore.canSetVisitOrObi() || this.authStore.canDischargeOrAdmit()
-  )
+  protected readonly canPerformClinicalAction = computed(
+    () => this.authStore.canSetVisitOrObi() || this.authStore.canDischargeOrAdmit(),
+  );
 
   protected readonly triageColors = toSignal(
     this.#risorseService.getAllTriageColors().pipe(
@@ -57,17 +57,15 @@ export class ListaPz {
     },
   );
 
-  protected readonly triageColorBtn = computed(() => {
-    const tc = this.triageColors();
-    tc.push({
+  protected readonly triageColorBtn = computed(() => [
+    ...this.triageColors(),
+    {
       code: 'ALL',
       displayName: 'Tutto',
       priority: 0,
       hexValue: '#EEE',
-    });
-
-    return tc;
-  });
+    },
+  ]);
 
   protected readonly filteredAdmissions = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -90,6 +88,10 @@ export class ListaPz {
       );
     });
   });
+
+  ngOnInit(): void {
+    this.admService.fetchAdmissions();
+  }
 
   protected getArrivalModeIcon(code?: string) {
     switch (code) {
